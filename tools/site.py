@@ -1,0 +1,350 @@
+import os, re, datetime
+D=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EMAIL="support@fixmateworks.com"
+UPDATED="10 December 2026"
+LEGAL=[("privacy","Privacy policy"),("terms","Terms of service"),("refunds","Refunds & cancellations"),("delete-account","Delete your account"),("contact","Contact")]
+def page(fname, title, desc, body, home=False):
+    slug='' if fname=='index.html' else fname.replace('.html','')
+    head=f"""<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="theme-color" content="#f7f5f0">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css?v=2">
+<link rel="canonical" href="https://fixmateworks.com/{slug}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="https://fixmateworks.com/{slug}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FixMate">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/" aria-label="FixMate home"><img src="/assets/icon.svg" alt="" width="30" height="30">FixMate</a>
+  <nav class="top" aria-label="Main">
+    <a href="/#how">How it works</a><a href="/#pros">For pros</a><a href="/#safety">Safety</a><a href="/#faq">FAQ</a>
+    <a class="btn primary sm" href="/#early-access">Get early access</a>
+  </nav>
+</div></header>
+<main id="main">
+"""
+    foot=f"""</main>
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="30" height="30">FixMate</a>
+      <p style="margin:16px 0 0;max-width:22em">Local plumbers, electricians, cleaners and carpenters, booked and paid inside one app.</p></div>
+    <div><h4>Product</h4><ul><li><a href="/#how">How it works</a></li><li><a href="/#pros">For pros</a></li><li><a href="/#safety">Safety</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
+    <div><h4>Legal</h4><ul><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/refunds">Refunds</a></li><li><a href="/delete-account">Delete account</a></li></ul></div>
+    <div><h4>Contact</h4><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="/contact">Grievance officer</a></li><li>Sathyamangalam, Tamil Nadu</li></ul></div>
+  </div>
+  <div class="legal"><span>© 2026 FixMate · Sabarish P</span><span>Made in Tamil Nadu, India</span></div>
+</div></footer>
+<script>(()=>{{const h=document.querySelector('header.site');const f=()=>h.classList.toggle('scrolled',scrollY>8);f();addEventListener('scroll',f,{{passive:true}})}})()</script>
+</body>
+</html>
+"""
+    body=re.sub(r'(<table>.*?</table>)',r'<div class="tbl">\1</div>',body,flags=re.S)
+    open(os.path.join(D,fname),'w').write(head+body+foot)
+
+def doc(fname,title,desc,h1,inner):
+    slug=fname.replace('.html','')
+    nav=''.join(f'<a href="/{k}"'+(' aria-current="page"' if k==slug else '')+f'>{v}</a>' for k,v in LEGAL)
+    page(fname,f"{title} · FixMate",desc,f'<div class="docwrap"><nav class="docnav" aria-label="Policies"><h4>Policies</h4>{nav}</nav>\n<article class="doc">\n<h1>{h1}</h1>\n<p class="updated">Last updated {UPDATED}</p>\n{inner}\n</article></div>\n')
+
+# ---------------- Home ----------------
+page("index.html","FixMate · Trusted home services near you",
+"Book trusted plumbers, electricians, cleaners and carpenters near you. Real prices, reviews from real bookings, chat and pay in the app. Your number stays private.",
+f"""<section class="hero"><div class="wrap">
+  <div>
+    <span class="kicker"><i></i>Early access on Android · Kerala &amp; Tamil Nadu</span>
+    <h1>Trusted help, <em>right next door.</em></h1>
+    <p class="lead">Find a plumber, electrician or cleaner who works near you, see what they charge before you book, and sort the whole job out in the app. No phone numbers changing hands.</p>
+    <div class="actions">
+      <a class="btn primary" href="#early-access">Get early access <span class="arr">→</span></a>
+      <a class="btn line" href="#pros">I'm a professional</a>
+    </div>
+    <p class="fine">Free during launch. No booking fees, no commission.</p>
+  </div>
+  <div class="device" aria-hidden="true"><div class="scr">
+    <div class="top">
+      <div class="sb" style="padding:2px 0 10px"><span>9:41</span><span>5G</span></div>
+      <small>Your location</small><b>Edachira, Kochi</b>
+      <div class="q">Search “tap leak”, “fan repair”</div>
+    </div>
+    <div class="chips"><span class="on">All</span><span>Plumbing</span><span>Electrical</span><span>Cleaning</span><span>AC</span></div>
+    <div class="h">Available near you</div>
+    <div class="pro"><div class="av" style="background:#0f6b5f">RK</div><div><b>Rajesh K.</b><span class="m">Electrician · 4.9 (86) · 0.6 km</span></div><div class="p">₹299<small>Today</small></div></div>
+    <div class="pro"><div class="av" style="background:#b4652a">AT</div><div><b>Anu Thomas</b><span class="m">Home cleaning · 4.8 (52) · 1.2 km</span></div><div class="p">₹399<small>Tomorrow</small></div></div>
+    <div class="pro"><div class="av" style="background:#4b5a88">MS</div><div><b>Muthu S.</b><span class="m">Plumber · 4.7 (31) · 1.9 km</span></div><div class="p">₹249<small>Today</small></div></div>
+    <div class="nav"><span class="on">Home</span><span>Search</span><span>Bookings</span><span>Chats</span><span>Account</span></div>
+  </div></div>
+</div></section>
+
+<div class="trades"><div class="wrap"><span class="lbl">Services</span>
+  <span>Plumbing</span><span>Electrical</span><span>Home cleaning</span><span>Carpentry</span><span>Painting</span><span>AC service</span><span>Pest control</span><span>Gardening</span><span>Appliance repair</span>
+</div></div>
+
+<section class="block" id="how"><div class="wrap">
+  <span class="label">How it works</span>
+  <h2>From “something’s broken” to booked, in about a minute.</h2>
+  <ol class="steps line">
+    <li><span class="n">01</span><h3>Find someone close</h3><p>Pick a service or just describe the problem. Compare pros by distance, price and experience, with reviews written only by people who actually booked them.</p></li>
+    <li><span class="n">02</span><h3>Choose a time</h3><p>Every pro’s free slots are on their profile. Book the one that suits you and you’ll be notified the moment they confirm.</p></li>
+    <li><span class="n">03</span><h3>Chat, fix, review</h3><p>Talk through the details in the app, pay when the job is done, and leave a review that helps the next person on your street.</p></li>
+  </ol>
+</div></section>
+
+<section class="block tint" id="pros"><div class="wrap split">
+  <div class="sticky">
+    <span class="label">For professionals</span>
+    <h2>Your trade, your prices, your hours.</h2>
+    <p class="intro">FixMate sends you work from people nearby. You decide which jobs to take. The same account works for booking help yourself, so you can switch between the two any time.</p>
+    <p style="margin-top:28px"><a class="btn primary" href="#early-access">Join as a pro <span class="arr">→</span></a></p>
+  </div>
+  <dl class="spec">
+    <div><dt>Services</dt><dd>List up to five trades, each with your own starting price. Customers see it before they book, so nobody is surprised on the day.</dd></div>
+    <div><dt>Working hours</dt><dd>Set the days and hours you work, add days off, and choose how far you’re willing to travel.</dd></div>
+    <div><dt>Every request</dt><dd>You see the job, the area and the time before you accept. Decline anything that doesn’t suit you.</dd></div>
+    <div><dt>Your profile</dt><dd>Show your experience, the languages you speak and photos of past work. Ratings come only from completed bookings.</dd></div>
+    <div><dt>Getting paid</dt><dd>Customers can pay by scanning your in-app QR code. Earnings go to your FixMate wallet and you withdraw to your UPI ID.</dd></div>
+  </dl>
+</div></section>
+
+<section class="block" id="safety"><div class="wrap split">
+  <div class="sticky">
+    <span class="label">Safety &amp; privacy</span>
+    <h2>You shouldn’t have to hand out your number to get a tap fixed.</h2>
+    <p class="intro">Letting a stranger into your home, or walking into one, takes trust. These are the rules FixMate is built around.</p>
+  </div>
+  <div>
+    <ol class="promises">
+      <li><div><h3>Your number stays yours</h3><p>Customers and pros talk through in-app chat. Phone numbers and UPI IDs are never shown to the other side.</p></div></li>
+      <li><div><h3>Reviews from real jobs only</h3><p>You can only review a pro after a completed booking, so a rating means someone actually did the work.</p></div></li>
+      <li><div><h3>No exact locations</h3><p>Distances are rounded and photos have their GPS data removed, so nobody can pin down where a pro lives.</p></div></li>
+      <li><div><h3>Payments through a licensed gateway</h3><p>Online payments run through Razorpay. FixMate never sees your card number, UPI PIN or bank login.</p></div></li>
+    </ol>
+    <div class="notice"><strong>We can only help with jobs done through FixMate</strong><p>Support, refunds and dispute help cover jobs that were booked, discussed and paid in the app. If you swap numbers or pay outside FixMate, we can’t step in. Keep your details private and the whole job in the app.</p></div>
+  </div>
+</div></section>
+
+<section class="block tint" id="faq"><div class="wrap split">
+  <div class="sticky">
+    <span class="label">FAQ</span>
+    <h2>Questions people ask us.</h2>
+    <p class="intro">Something else? Write to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+  </div>
+  <div class="faq">
+    <details open><summary>Does FixMate cost anything?</summary><p>No. The app is free, and during launch there are no booking fees or commission. If that ever changes, the app will show the fee clearly before you confirm, and we’ll announce it at least 14 days ahead.</p></details>
+    <details><summary>Where can I use it?</summary><p>Anywhere pros have signed up near you. We’re starting in Kerala and Tamil Nadu and adding areas as more pros join.</p></details>
+    <details><summary>How do I pay the pro?</summary><p>When the job starts, the pro shows a QR code in their app. Scan it and pay inside FixMate, so neither of you shares a number or UPI ID. Cash is fine too, but only in-app payments are covered by our refund and dispute help.</p></details>
+    <details><summary>Can I cancel a booking?</summary><p>Yes, from the booking screen. The <a href="/refunds">refund and cancellation policy</a> has the details.</p></details>
+    <details><summary>How do I delete my account?</summary><p>In the app, go to Account → Settings → Delete account. You can also email us. See <a href="/delete-account">deleting your account</a> for what’s removed and what’s kept.</p></details>
+  </div>
+</div></section>
+
+<section class="closing" id="early-access"><div class="wrap">
+  <div><h2>FixMate is coming to Google Play.</h2><p>We’re testing with a small group in Kerala and Tamil Nadu. Customer or pro, tell us where you are and we’ll send an invite.</p></div>
+  <a class="btn primary" href="mailto:{EMAIL}?subject=FixMate%20early%20access&body=I%27d%20like%20an%20invite.%0A%0AI%27m%20a%20customer%20%2F%20pro%3A%20%0AMy%20area%3A%20">Request an invite <span class="arr">→</span></a>
+</div></section>
+""")
+
+# ---------------- Privacy ----------------
+doc("privacy.html","Privacy Policy","How FixMate collects, uses, shares and protects your personal data, and how to delete it.","Privacy Policy",f'''
+<p>This policy explains what personal data the FixMate app and website (“FixMate”, “we”, “us”) collect, why, who we share it with, how long we keep it, and the choices you have. FixMate is run by Sabarish P, a sole proprietor based in Sathyamangalam, Tamil Nadu, India, who is the data fiduciary under India’s Digital Personal Data Protection Act, 2023.</p>
+<div class="toc"><a href="#collect">What we collect</a><a href="#use">How we use it</a><a href="#see">Who sees what</a><a href="#share">Sharing</a><a href="#keep">Retention</a><a href="#delete">Deletion</a><a href="#rights">Your rights</a><a href="#security">Security</a><a href="#contact">Contact</a></div>
+
+<h2 id="collect">1. Data we collect</h2>
+<table>
+<tr><th>Data</th><th>Examples</th><th>Why</th><th>Required?</th></tr>
+<tr><td>Account</td><td>Name, email address, optional phone number, profile photo. With Google sign-in: your name, email and Google account ID.</td><td>Create and secure your account; show your name on bookings and chats.</td><td>Name and email yes; phone and photo optional</td></tr>
+<tr><td>Location</td><td>Precise or approximate location when you tap “Use my current location”, or the area you search for; a pro’s base area.</td><td>Show pros near you; show pros the jobs in their area.</td><td>Optional — you can type an area instead</td></tr>
+<tr><td>Bookings</td><td>Service, date and time, the visit address you enter, notes, status history.</td><td>Make and manage bookings.</td><td>Yes, to book</td></tr>
+<tr><td>Messages & reviews</td><td>In-app chat messages, star ratings, review text, photos pros upload to their profile.</td><td>Let customers and pros talk without sharing numbers; help others choose.</td><td>Optional</td></tr>
+<tr><td>Payments</td><td>Amount, status, Razorpay reference IDs; a pro’s UPI ID for withdrawals.</td><td>Process payments, refunds and payouts; keep legally required records.</td><td>Only when you pay or withdraw</td></tr>
+<tr><td>Device & diagnostics</td><td>Push-notification token, app version, device model, crash reports, anonymous usage events (screens opened, buttons tapped).</td><td>Send notifications you expect, fix crashes, improve the app.</td><td>Notifications optional; diagnostics automatic</td></tr>
+</table>
+<p>We do <strong>not</strong> collect your contacts, SMS, call logs, files, microphone or camera (other than a photo you choose to upload), and we never see your card number, UPI PIN or bank password. Photos you upload have their location metadata (EXIF/GPS) removed before they are stored.</p>
+
+<h2 id="use">2. How we use your data</h2>
+<ul>
+<li>To run FixMate: find pros, make and manage bookings, chat, payments, refunds and payouts.</li>
+<li>To send notifications you expect (booking requests, confirmations, messages, payments).</li>
+<li>To keep FixMate safe: prevent fraud and abuse, enforce our <a href="/terms">Terms</a>.</li>
+<li>To fix crashes and improve the app, using diagnostics that never include your name, email, phone or messages.</li>
+<li>To meet legal obligations, such as keeping payment records.</li>
+</ul>
+<p>We do not sell your personal data, do not use it for advertising, and do not show third-party ads.</p>
+
+<h2 id="see">3. What other people can see</h2>
+<ul>
+<li><strong>Everyone</strong> can see a pro’s name, photo, services, prices, working hours, rating, reviews and an approximate distance (deliberately rounded so a pro’s exact location can’t be worked out).</li>
+<li><strong>A pro</strong> sees the customer’s name, the booking details and the visit address once a booking is made with them.</li>
+<li><strong>Phone numbers and UPI IDs are never shown</strong> between customers and pros. You talk and pay inside FixMate.</li>
+</ul>
+
+<h2 id="share">4. Who we share data with</h2>
+<p>We share data only with service providers that run parts of FixMate for us, under contracts that limit their use of it:</p>
+<table>
+<tr><th>Provider</th><th>What for</th><th>Data</th></tr>
+<tr><td>Google Firebase (Authentication, Cloud Messaging, Crashlytics, Analytics)</td><td>Sign-in, push notifications, crash reports, anonymous usage statistics</td><td>Email, Google account ID, device token, crash and usage data</td></tr>
+<tr><td>Razorpay</td><td>Processing payments and refunds</td><td>Amount, name, email; your payment details go directly to Razorpay</td></tr>
+<tr><td>Render (servers and database)</td><td>Hosting the FixMate service and storing its data</td><td>All service data, stored encrypted at rest</td></tr>
+<tr><td>Google Play</td><td>Distributing the app</td><td>As described in Google’s own privacy policy</td></tr>
+</table>
+<p>Some providers process data outside India (for example in Singapore or the United States) with appropriate safeguards. We may also disclose data when required by law or to protect people’s safety.</p>
+
+<h2 id="keep">5. How long we keep data</h2>
+<ul>
+<li>Account, profile and location: while your account is active.</li>
+<li>Bookings, chat messages and reviews: while your account is active; after deletion they are anonymised (see below).</li>
+<li>Payment and payout records: as long as Indian tax and accounting laws require (generally up to 8 years).</li>
+<li>Crash reports and analytics: up to 90 days (Crashlytics) and 14 months (Analytics).</li>
+</ul>
+
+<h2 id="delete">6. Deleting your account</h2>
+<p>You can delete your account any time in the app: <strong>Account → Settings → Delete account</strong>. You can also ask us by email — see the <a href="/delete-account">account deletion page</a>. When you delete your account we immediately sign you out on every device and remove your name, email, phone number, photo, saved locations, sign-in methods, push tokens, saved pros, pro profile, services and work photos. Bookings, messages and reviews that other people were part of stay, shown as from “Deleted user”, and payment records are kept only as long as the law requires.</p>
+
+<h2 id="rights">7. Your rights and choices</h2>
+<ul>
+<li>See and edit your profile in the app at any time.</li>
+<li>Ask us for a summary of your data, to correct it, or to delete it.</li>
+<li>Withdraw consent for location or notifications any time in your phone’s settings.</li>
+<li>Nominate someone to exercise your rights if you can’t, and complain to our Grievance Officer (below) or to the Data Protection Board of India.</li>
+</ul>
+
+<h2>8. Children</h2>
+<p>FixMate is only for people aged 18 and over. We don’t knowingly collect data from children; if you think a child has an account, contact us and we will delete it.</p>
+
+<h2 id="security">9. Security</h2>
+<p>All traffic is encrypted with HTTPS. Passwords are handled by Google Firebase Authentication and are never stored by us in readable form. Access to our systems is limited to what is needed to run the service, and we regularly review our code for security issues. No system is perfectly secure; if we learn of a breach affecting you we will tell you and the authorities as the law requires.</p>
+
+<h2>10. Changes</h2>
+<p>If we change this policy we’ll update the date above, and tell you in the app for important changes.</p>
+
+<h2 id="contact">11. Contact and Grievance Officer</h2>
+<p>Sabarish P, Sathyamangalam, Tamil Nadu, India · <a href="mailto:{EMAIL}">{EMAIL}</a><br>We reply within 7 days and resolve grievances within 30 days.</p>
+''')
+
+# ---------------- Delete account ----------------
+doc("delete-account.html","Delete your account","How to delete your FixMate account and data, what is deleted, and what is kept.","Delete your FixMate account",f'''
+<p>You can delete your FixMate account and its personal data at any time, from the app or by email. Deleting is permanent.</p>
+
+<h2>Option 1 · In the app (instant)</h2>
+<ol class="howto">
+<li>Open FixMate and sign in.</li>
+<li>Tap <strong>Account</strong> in the bottom bar, then <strong>Settings</strong>.</li>
+<li>Tap <strong>Delete account</strong> and confirm.</li>
+</ol>
+<p>Your account is deleted straight away and you are signed out on all your devices.</p>
+
+<h2>Option 2 · By email (if you no longer have the app)</h2>
+<p>Email <a href="mailto:{EMAIL}?subject=Delete%20my%20FixMate%20account&body=Please%20delete%20my%20FixMate%20account.%0A%0AEmail%20address%20on%20the%20account%3A%20">{EMAIL}</a> from the email address on your account, with the subject “Delete my FixMate account”. We confirm it’s you and delete the account within 7 days, then reply to confirm.</p>
+
+<h2>What is deleted</h2>
+<ul>
+<li>Your name, email address, phone number and profile photo</li>
+<li>Your saved locations and saved pros</li>
+<li>Your sign-in (email/password or Google) and all active sessions</li>
+<li>Your push-notification tokens</li>
+<li>If you were a pro: your pro profile, services, prices, working hours and work photos — you stop appearing in search immediately</li>
+</ul>
+
+<h2>What is kept, and for how long</h2>
+<ul>
+<li><strong>Bookings, chat messages and reviews</strong> you shared with other people stay for them, but your name and photo are replaced with “Deleted user”.</li>
+<li><strong>Payment and payout records</strong> are kept only as long as Indian tax and accounting laws require (generally up to 8 years), and then deleted.</li>
+<li><strong>Crash reports and anonymous analytics</strong> never contain your name or contact details and expire on their own (up to 90 days and 14 months).</li>
+</ul>
+<div class="note">If you have money in your pro wallet, withdraw it before deleting your account. A withdrawal that is already on its way is still paid out.</div>
+''')
+
+# ---------------- Terms ----------------
+doc("terms.html","Terms of Service","The rules for using FixMate as a customer or a pro.","Terms of Service",f'''
+<p>These terms are an agreement between you and Sabarish P (“FixMate”, “we”), who runs the FixMate app and website. By creating an account you agree to them. If you don’t agree, please don’t use FixMate.</p>
+<h2>1. What FixMate is</h2>
+<p>FixMate is a marketplace that connects people who need home services (“customers”) with independent professionals (“pros”). Pros are independent and are not our employees or agents. The service contract for a job is between the customer and the pro. We are not responsible for the quality, safety or legality of services, but we will help resolve problems reported through the app.</p>
+<h2>2. Your account</h2>
+<ul><li>You must be at least 18 and give accurate information.</li><li>Keep your sign-in secure; you are responsible for activity on your account.</li><li>One person, one account. You can use it both as a customer and as a pro.</li></ul>
+<h2>3. Customers</h2>
+<ul><li>Give a correct address and an honest description of the job.</li><li>Be present (or arrange access) at the booked time and treat pros with respect.</li><li>Pay the agreed price for completed work.</li></ul>
+<h2>4. Pros</h2>
+<ul><li>Only offer services you are qualified and legally allowed to do; you are responsible for any licences, insurance and taxes.</li><li>Show your real prices and availability, and honour bookings you accept.</li><li>Do your work safely and professionally, and respect customers’ homes and privacy.</li><li>Payments you receive through FixMate are added to your wallet and can be withdrawn to your UPI ID. Withdrawals are usually sent within 2 working days.</li></ul>
+<h2>5. Fees</h2>
+<p>FixMate is free during our launch. If we introduce a booking fee for customers or a commission for pros, we will show it clearly in the app before you book or accept a job, and announce it at least 14 days before it starts.</p>
+<h2>6. Payments</h2>
+<p>Online payments are processed by Razorpay. By paying through FixMate you also agree to Razorpay’s terms. See our <a href="/refunds">refund and cancellation policy</a>.</p>
+<h2>7. Things you must not do</h2>
+<ul><li>Break the law, harass, threaten or discriminate against anyone.</li><li>Post false reviews, fake bookings or misleading profiles.</li><li>Ask for or share phone numbers or payment details to take jobs off FixMate in order to avoid fees.</li><li>Try to access other people’s data, disrupt the service, or reverse engineer or scrape it.</li></ul>
+<p>We may remove content, suspend or close accounts that break these terms.</p>
+<h2>7a. Keep it in FixMate</h2>
+<p>For your safety and privacy, keep chats, calls and payments inside FixMate and don’t share your phone number, UPI ID or bank details. <strong>FixMate Support only covers jobs that were booked, discussed and paid through the app.</strong> Arrangements made outside the app (direct calls, cash deals, off-app payments) are not covered by support, refunds or dispute help.</p>
+<h2>8. Liability</h2>
+<p>FixMate is provided “as is”. To the extent the law allows, we are not liable for indirect losses, or for disputes, damage or injury arising from services agreed between customers and pros. Our total liability to you is limited to the fees you paid us in the 12 months before the claim. Nothing in these terms limits rights you have under Indian consumer law.</p>
+<h2>9. Ending your account</h2>
+<p>You can delete your account at any time (<a href="/delete-account">how</a>).</p>
+<h2>10. Changes and law</h2>
+<p>We may update these terms and will tell you in the app about important changes. These terms are governed by the laws of India, and the courts of Tamil Nadu have jurisdiction.</p>
+<h2>11. Contact</h2>
+<p><a href="mailto:{EMAIL}">{EMAIL}</a></p>
+''')
+
+# ---------------- Refunds ----------------
+doc("refunds.html","Refund & Cancellation Policy","When bookings can be cancelled and how refunds work on FixMate.","Refund & Cancellation Policy",f'''
+<h2>Cancelling a booking</h2>
+<ul>
+<li><strong>Before the pro confirms:</strong> cancel free of charge from the booking screen.</li>
+<li><strong>After the pro confirms:</strong> cancel free of charge up to 2 hours before the visit. Cancelling within 2 hours of the visit may mean any booking fee you paid is not refunded, because the pro has kept that time for you.</li>
+<li><strong>If the pro declines or cancels,</strong> or doesn’t respond in time, any booking fee is refunded in full, automatically.</li>
+</ul>
+<h2>Payments for the job</h2>
+<p>You pay for the work only after the pro has started the job. If you were charged for a job that didn’t happen, or charged twice, contact us within 7 days and we will refund you in full.</p>
+<h2>Only in-app jobs are covered</h2>
+<p>Refunds and dispute help apply only to bookings made and paid through FixMate. We can’t help with jobs or payments arranged outside the app.</p>
+<h2>How refunds are paid</h2>
+<p>Refunds go back to the original payment method through Razorpay. They are started within 2 working days of approval and usually reach your account within 5–7 working days, depending on your bank.</p>
+<h2>Disputes about work quality</h2>
+<p>If you’re unhappy with a job, first talk to the pro in the in-app chat. If that doesn’t resolve it, contact us within 7 days of the booking with the booking number and photos if possible. We review each case and may refund all or part of a payment made through FixMate.</p>
+<h2>Contact</h2>
+<p><a href="mailto:{EMAIL}">{EMAIL}</a> · we reply within 2 working days.</p>
+''')
+
+# ---------------- Contact ----------------
+doc("contact.html","Contact","How to reach the FixMate team.","Contact us",f"""
+<p>A real person reads every message. We reply within 2 working days.</p>
+<dl class="contact">
+<div><dt>Email</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a><br><span style="color:var(--ink-2)">Bookings, payments, your account, or working with us.</span></dd></div>
+<div><dt>Address</dt><dd>FixMate (Sabarish P)<br>Sathyamangalam, Erode District<br>Tamil Nadu, India</dd></div>
+<div><dt>Grievance officer</dt><dd>Sabarish P · <a href="mailto:{EMAIL}?subject=Grievance">{EMAIL}</a><br><span style="color:var(--ink-2)">Acknowledged within 24 hours, resolved within 15 days.</span></dd></div>
+</dl>
+<h2>Report a safety issue</h2>
+<p>If you feel unsafe, call local emergency services first (<strong>112</strong> in India). Then tell us, with the booking number, and we’ll act quickly.</p>
+<div class="note">FixMate Support can only help with jobs that were booked, discussed and paid through the app.</div>
+""")
+
+# ---------------- 404, robots, sitemap ----------------
+page("404.html","Page not found · FixMate","This page doesn't exist.",'<section class="err"><div class="wrap"><span class="code">404</span><h1>This page has moved, or never existed.</h1><p>Check the address, or head back to the home page.</p><a class="btn primary" href="/">Back to FixMate <span class="arr">→</span></a></div></section>\n')
+open(os.path.join(D,"robots.txt"),"w").write("User-agent: *\nAllow: /\nSitemap: https://fixmateworks.com/sitemap.xml\n")
+urls=["","privacy","terms","refunds","delete-account","contact"]
+open(os.path.join(D,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"  <url><loc>https://fixmateworks.com/{u}</loc></url>\n" for u in urls)+"</urlset>\n")
+open(os.path.join(D,"README.md"),"w").write("""# FixMate website
+
+Static site for [fixmateworks.com](https://fixmateworks.com): the landing page, privacy policy, terms, refund policy,
+account-deletion page (linked from Google Play) and contact page. Hosted on GitHub Pages (custom domain in `CNAME`).
+
+- Pages: `index.html`, `privacy.html`, `terms.html`, `refunds.html`, `delete-account.html`, `contact.html`, `404.html`
+- Styles: `assets/style.css`; fonts self-hosted in `assets/fonts` (Bricolage Grotesque, Instrument Sans, SIL OFL). No trackers or third-party requests.
+- Generated by `tools/site.py`.
+- Edit a page, commit and push to `main`: GitHub Pages republishes in about a minute.
+
+URLs for Google Play Console:
+- Privacy policy: https://fixmateworks.com/privacy
+- Account deletion: https://fixmateworks.com/delete-account
+""")
+print("ok", sorted(os.listdir(D)))

@@ -39,7 +39,9 @@
 <div class="tbl"><table>
 <tr><th>Data</th><th>Examples</th><th>Why</th><th>Required?</th></tr>
 <tr><td>Account</td><td>Name, email address, optional phone number, profile photo. With Google sign-in: your name, email and Google account ID.</td><td>Create and secure your account; show your name on bookings and chats.</td><td>Name and email yes; phone and photo optional</td></tr>
-<tr><td>Location</td><td>Precise or approximate location when you tap “Use my current location”, or the area you search for; a pro’s base area.</td><td>Show pros near you; show pros the jobs in their area.</td><td>Optional — you can type an area instead</td></tr>
+<tr><td>Location</td><td>Precise or approximate location when you tap “Use my current location”, or the area you search for; a pro’s base area. For pros: live location while they tap “On my way” to a confirmed visit.</td><td>Show pros near you; show pros the jobs in their area; let a customer follow the pro who is coming to their home.</td><td>Optional — you can type an area instead. Live location stops as soon as the job starts.</td></tr>
+<tr><td>Identity check (pros)</td><td>From the Aadhaar Paperless Offline e-KYC file a pro chooses to upload: name, birth year, gender, the last 4 digits of the Aadhaar number and the photo. Never the full Aadhaar number, address or the file itself.</td><td>Confirm the pro is who they say they are before showing the Verified badge.</td><td>Optional — only for the Verified badge</td></tr>
+<tr><td>Safety</td><td>SOS alerts (who raised it, the booking and the location at that moment); “share the visit” links a customer sends to family.</td><td>Help in an emergency; let family follow a visit.</td><td>Only when you use them</td></tr>
 <tr><td>Bookings</td><td>Service, date and time, the visit address you enter, notes, status history.</td><td>Make and manage bookings.</td><td>Yes, to book</td></tr>
 <tr><td>Messages & reviews</td><td>In-app chat messages, star ratings, review text, photos pros upload to their profile.</td><td>Let customers and pros talk without sharing numbers; help others choose.</td><td>Optional</td></tr>
 <tr><td>Payments</td><td>Amount, status, Razorpay reference IDs; a pro’s UPI ID for withdrawals.</td><td>Process payments, refunds and payouts; keep legally required records.</td><td>Only when you pay or withdraw</td></tr>
@@ -62,6 +64,8 @@
 <li><strong>Everyone</strong> can see a pro’s name, photo, services, prices, working hours, rating, reviews and an approximate distance (deliberately rounded so a pro’s exact location can’t be worked out).</li>
 <li><strong>A pro</strong> sees the customer’s name, the booking details and the visit address once a booking is made with them.</li>
 <li><strong>Phone numbers and UPI IDs are never shown</strong> between customers and pros. You talk and pay inside FixMate.</li>
+<li><strong>While a pro is on the way</strong>, the customer of that visit sees the pro’s live location and distance. It stops when the job starts. A “share the visit” link shows family the pro’s name, the service, the status and (only while on the way) the location — never phone numbers, the address or prices.</li>
+<li><strong>Identity check details</strong> are seen only by FixMate staff reviewing them. Customers see just the Verified badge.</li>
 </ul>
 
 <h2 id="share">4. Who we share data with</h2>
@@ -77,14 +81,15 @@
 
 <h2 id="keep">5. How long we keep data</h2>
 <ul>
-<li>Account, profile and location: while your account is active.</li>
+<li>Account, profile and location: while your account is active. A pro’s live location is kept only while they are on the way and is cleared when the job starts.</li>
+<li>Identity checks: while the pro’s account is active; deleted with the account.</li>
 <li>Bookings, chat messages and reviews: while your account is active; after deletion they are anonymised (see below).</li>
 <li>Payment and payout records: as long as Indian tax and accounting laws require (generally up to 8 years).</li>
 <li>Crash reports and analytics: up to 90 days (Crashlytics) and 14 months (Analytics).</li>
 </ul>
 
 <h2 id="delete">6. Deleting your account</h2>
-<p>You can delete your account any time in the app: <strong>Account → Settings → Delete account</strong>. You can also ask us by email — see the <a href="/delete-account">account deletion page</a>. When you delete your account we immediately sign you out on every device and remove your name, email, phone number, photo, saved locations, sign-in methods, push tokens, saved pros, pro profile, services and work photos. Bookings, messages and reviews that other people were part of stay, shown as from “Deleted user”, and payment records are kept only as long as the law requires.</p>
+<p>You can delete your account any time in the app: <strong>Account → Settings → Delete account</strong>. You can also ask us by email — see the <a href="/delete-account">account deletion page</a>. When you delete your account we immediately sign you out on every device and remove your name, email, phone number, photo, saved locations, sign-in methods, push tokens, saved pros, pro profile, services, work photos and identity check (including the Aadhaar photo). Bookings, messages and reviews that other people were part of stay, shown as from “Deleted user”, and payment records are kept only as long as the law requires.</p>
 
 <h2 id="rights">7. Your rights and choices</h2>
 <ul>

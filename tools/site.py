@@ -42,9 +42,9 @@ def page(fname, title, desc, body, home=False):
       <p style="margin:16px 0 0;max-width:22em">Local plumbers, electricians, cleaners and carpenters, booked and paid inside one app.</p></div>
     <div><h4>Product</h4><ul><li><a href="/services">Services</a></li><li><a href="/#how">How it works</a></li><li><a href="/#pros">For pros</a></li><li><a href="/#safety">Safety</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
     <div><h4>Legal</h4><ul><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/refunds">Refunds</a></li><li><a href="/delete-account">Delete account</a></li></ul></div>
-    <div><h4>Contact</h4><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="/contact">Grievance officer</a></li><li>Sathyamangalam, Tamil Nadu</li></ul></div>
+    <div><h4>Contact</h4><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="/contact">Grievance officer</a></li></ul></div>
   </div>
-  <div class="legal"><span>© 2026 FixMate · Sabarish P</span><span>Made in Tamil Nadu, India</span></div>
+  <div class="legal"><span>© 2026 FixMate · Sabarish P</span><span>Made in India</span></div>
 </div></footer>
 <script>(()=>{{const h=document.querySelector('header.site');const f=()=>h.classList.toggle('scrolled',scrollY>8);f();addEventListener('scroll',f,{{passive:true}})}})()</script>
 </body>
@@ -63,7 +63,7 @@ page("index.html","FixMate · Trusted home services near you",
 "Book trusted plumbers, electricians, cleaners and carpenters near you. Real prices, reviews from real bookings, chat and pay in the app. Your number stays private.",
 f"""<section class="hero"><div class="wrap">
   <div>
-    <span class="kicker"><i></i>Early access on Android · Kerala &amp; Tamil Nadu</span>
+    <span class="kicker"><i></i>Early access on Android</span>
     <h1>Trusted help, <em>right next door.</em></h1>
     <p class="lead">Find a plumber, electrician or cleaner who works near you, see what they charge before you book, and sort the whole job out in the app. No phone numbers changing hands.</p>
     <div class="actions">
@@ -145,7 +145,7 @@ f"""<section class="hero"><div class="wrap">
   </div>
   <div class="faq">
     <details open><summary>Does FixMate cost anything?</summary><p>No. The app is free, and during launch there are no booking fees or commission. If that ever changes, the app will show the fee clearly before you confirm, and we’ll announce it at least 14 days ahead.</p></details>
-    <details><summary>Where can I use it?</summary><p>Anywhere pros have signed up near you. We’re starting in Kerala and Tamil Nadu and adding areas as more pros join.</p></details>
+    <details><summary>Where can I use it?</summary><p>Anywhere pros have signed up near you. New areas open as more pros join.</p></details>
     <details><summary>How do I pay the pro?</summary><p>When the job starts, the pro shows a QR code in their app. Scan it and pay inside FixMate, so neither of you shares a number or UPI ID. Cash is fine too, but only in-app payments are covered by our refund and dispute help.</p></details>
     <details><summary>Can I cancel a booking?</summary><p>Yes, from the booking screen. The <a href="/refunds">refund and cancellation policy</a> has the details.</p></details>
     <details><summary>How do I delete my account?</summary><p>In the app, go to Account → Settings → Delete account. You can also email us. See <a href="/delete-account">deleting your account</a> for what’s removed and what’s kept.</p></details>
@@ -153,7 +153,7 @@ f"""<section class="hero"><div class="wrap">
 </div></section>
 
 <section class="closing" id="early-access"><div class="wrap">
-  <div><h2>FixMate is coming to Google Play.</h2><p>We’re testing with a small group in Kerala and Tamil Nadu. Customer or pro, tell us where you are and we’ll send an invite.</p></div>
+  <div><h2>FixMate is coming to Google Play.</h2><p>We’re testing with a small group first. Customer or pro, tell us where you are and we’ll send an invite.</p></div>
   <a class="btn primary" href="mailto:{EMAIL}?subject=FixMate%20early%20access&body=I%27d%20like%20an%20invite.%0A%0AI%27m%20a%20customer%20%2F%20pro%3A%20%0AMy%20area%3A%20">Request an invite <span class="arr">→</span></a>
 </div></section>
 """)
@@ -368,9 +368,7 @@ doc("contact.html","Contact","How to reach the FixMate team.","Contact us",f"""
 <div class="note">FixMate Support can only help with jobs that were booked, discussed and paid through the app.</div>
 """)
 
-# ---------------- Service + town pages (for local search) ----------------
-TOWNS=[("sathyamangalam","Sathyamangalam","சத்தியமங்கலம்"),("gobichettipalayam","Gobichettipalayam","கோபிசெட்டிபாளையம்"),
-       ("erode","Erode","ஈரோடு"),("bhavani","Bhavani","பவானி"),("coimbatore","Coimbatore","கோயம்புத்தூர்"),("tiruppur","Tiruppur","திருப்பூர்")]
+# ---------------- Service pages (one per service, no place names) ----------------
 SERVICES=[
  ("plumber","Plumber","பிளம்பர்","Plumbing","leaking taps, blocked drains, pipe and tank repairs, bathroom fittings and water motors",["Tap or pipe leak","Blocked drain or sink","Overhead tank cleaning or float valve","New bathroom fittings","Water motor problems"]),
  ("electrician","Electrician","எலக்ட்ரீஷியன்","Electrical","wiring faults, switches and sockets, fans and lights, inverters and MCB trips",["Fan or light not working","Switch board or socket repair","Inverter and battery setup","MCB keeps tripping","New wiring for a room"]),
@@ -385,18 +383,15 @@ SERVICES=[
 ]
 landing=[]
 for skey,sname,sta,cat,what,jobs in SERVICES:
-    for tkey,tname,tta in TOWNS:
-        fname=f"{skey}-{tkey}.html"; landing.append(fname[:-5])
-        others=" · ".join(f'<a href="/{skey}-{k}">{n}</a>' for k,n,_ in TOWNS if k!=tkey)
-        more=" · ".join(f'<a href="/{k}-{tkey}">{n}</a>' for k,n,_,_,_,_ in SERVICES if k!=skey)
-        joblist="".join(f"<li>{j}</li>" for j in jobs)
-        page(fname,f"{sname} in {tname} · Book on FixMate",
-f"Book a {sname.lower()} in {tname} on FixMate: see real prices and reviews, book a time, pay safely in the app. {sta} — {tta}.",
+    fname=f"{skey}.html"; landing.append(skey)
+    more=" · ".join(f'<a href="/{k}">{n}</a>' for k,n,_,_,_,_ in SERVICES if k!=skey)
+    joblist="".join(f"<li>{j}</li>" for j in jobs)
+    page(fname,f"{sname} near you · Book on FixMate",
+f"Book a {sname.lower()} near you on FixMate: see real prices and reviews, book a time, pay safely in the app.",
 f"""<section class="err" style="text-align:left"><div class="wrap" style="max-width:760px">
-<p class="kicker" style="margin-bottom:10px">{tname} · {tta}</p>
-<h1>{sname} in {tname}</h1>
-<p class="lead">Need help with {what}? FixMate shows you local pros in and around {tname} — their prices, reviews from real bookings and when they're free. Book a time, chat in the app and pay safely. Your phone number stays private.</p>
-<p style="margin-top:6px"><b lang="ta">{tname}-ல் {sta} தேவையா? FixMate ஆப்பில் அருகிலுள்ள நம்பகமான பணியாளர்களைப் பதிவு செய்யுங்கள்.</b></p>
+<p class="kicker" style="margin-bottom:10px">{cat}</p>
+<h1>{sname} near you</h1>
+<p class="lead">Need help with {what}? FixMate shows you pros near you — their prices, reviews from real bookings and when they're free. Book a time, chat in the app and pay safely. Your phone number stays private.</p>
 <div class="actions" style="margin:22px 0"><a class="btn primary" href="/#early-access">Get the FixMate app <span class="arr">→</span></a></div>
 <h2>Common {cat.lower()} jobs</h2><ul>{joblist}</ul>
 <h2>Why book through FixMate</h2><ul>
@@ -406,16 +401,15 @@ f"""<section class="err" style="text-align:left"><div class="wrap" style="max-wi
 <li><b>FixMate Promise.</b> Free fix within 7 days if something isn't right. Pro didn't come? Full refund.</li>
 <li><b>Can't find what you need?</b> Post a request and pros nearby send you quotes.</li>
 </ul>
-<h2>Are you a {sname.lower()} in {tname}?</h2>
+<h2>Are you a {sname.lower()}?</h2>
 <p>Join FixMate for free, set your own prices and get jobs from customers near you. Your first 5 jobs have no commission.</p>
-<p style="margin-top:28px;color:var(--muted,#5b6763);font-size:15px">{sname} in other towns: {others}</p>
-<p style="color:var(--muted,#5b6763);font-size:15px">Other services in {tname}: {more}</p>
+<p style="margin-top:28px;color:var(--muted,#5b6763);font-size:15px">Other services: {more}</p>
 </div></section>
 """)
 # Index of all service pages
-rows="".join(f'<li><b>{n}</b>: '+" · ".join(f'<a href="/{k}-{tk}">{tn}</a>' for tk,tn,_ in TOWNS)+"</li>" for k,n,_,_,_,_ in SERVICES)
-page("services.html","Home services near you · FixMate","Plumbers, electricians, cleaners, carpenters, AC technicians and more in Sathyamangalam, Gobichettipalayam, Erode, Bhavani, Coimbatore and Tiruppur.",
-f'<section class="err" style="text-align:left"><div class="wrap" style="max-width:760px"><h1>Home services near you</h1><p class="lead">Book trusted local pros on FixMate.</p><ul>{rows}</ul></div></section>\n')
+rows="".join(f'<li><a href="/{k}"><b>{n}</b></a> — {w}</li>' for k,n,_,_,w,_ in SERVICES)
+page("services.html","Home services near you · FixMate","Plumbers, electricians, cleaners, carpenters, painters, AC technicians and more — book trusted pros near you on FixMate.",
+f'<section class="err" style="text-align:left"><div class="wrap" style="max-width:760px"><h1>Home services near you</h1><p class="lead">Book trusted pros near you. Don\'t see your service? Pros offer many more — or post a request and get quotes.</p><ul>{rows}</ul></div></section>\n')
 landing.append("services")
 
 # ---------------- 404, robots, sitemap ----------------

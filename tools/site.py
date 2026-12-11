@@ -40,7 +40,7 @@ def page(fname, title, desc, body, home=False):
   <div class="cols">
     <div><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="30" height="30">FixMate</a>
       <p style="margin:16px 0 0;max-width:22em">Local plumbers, electricians, cleaners and carpenters, booked and paid inside one app.</p></div>
-    <div><h4>Product</h4><ul><li><a href="/#how">How it works</a></li><li><a href="/#pros">For pros</a></li><li><a href="/#safety">Safety</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
+    <div><h4>Product</h4><ul><li><a href="/services">Services</a></li><li><a href="/#how">How it works</a></li><li><a href="/#pros">For pros</a></li><li><a href="/#safety">Safety</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
     <div><h4>Legal</h4><ul><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/refunds">Refunds</a></li><li><a href="/delete-account">Delete account</a></li></ul></div>
     <div><h4>Contact</h4><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="/contact">Grievance officer</a></li><li>Sathyamangalam, Tamil Nadu</li></ul></div>
   </div>
@@ -305,6 +305,18 @@ doc("terms.html","Terms of Service","The rules for using FixMate as a customer o
 <li><strong>SOS.</strong> During a visit either side can alert FixMate from the booking screen. In an emergency always call 112 first.</li>
 <li><strong>Verified badge.</strong> Pros can verify their identity with Aadhaar offline e-KYC. FixMate checks UIDAI’s signature and staff review every check. Verification confirms identity only; it is not a guarantee of the quality of the work.</li>
 </ul>
+<h2>6b. FixMate Promise</h2>
+<ul>
+<li><strong>Something's not right.</strong> Within 7 days of a completed job booked through FixMate, the customer can report a problem from the booking. The pro is asked to fix it free of charge. If it isn't sorted out, FixMate may refund what the customer paid in the app and take that amount back from the pro's FixMate wallet.</li>
+<li><strong>Pro didn't come.</strong> If the job hasn't started 30 minutes after the booked time, the customer can report a no-show. The booking is cancelled and everything paid in the app (including any booking fee) is refunded. Repeated no-shows can lead to a pro's account being limited or closed.</li>
+<li>The Promise covers jobs booked and paid through FixMate. It is not insurance for damage or injury.</li>
+</ul>
+<h2>6c. Referrals and free offers</h2>
+<ul>
+<li>Each account has an invite code. A new customer who joins with a code gets a discount (currently ₹50) on their first job paid in the app; the person who invited them gets the same when that first job is completed. Inviting a pro earns a bonus (currently ₹100) when that pro completes their first job.</li>
+<li>Rewards are discounts paid by FixMate on jobs paid in the app. They can't be exchanged for cash (except pro bonuses, which go to the pro's FixMate wallet). One code per new account, used before its first completed job. Amounts can change and FixMate may cancel rewards gained through fake accounts or misuse.</li>
+<li>When fees are on, a new customer's first 3 bookings have no booking fee, and a new pro's first 5 jobs have no commission.</li>
+</ul>
 <h2>7a. Keep it in FixMate</h2>
 <p>For your safety and privacy, keep chats, calls and payments inside FixMate and don’t share your phone number, UPI ID or bank details. <strong>FixMate Support only covers jobs that were booked, discussed and paid through the app.</strong> Arrangements made outside the app (direct calls, cash deals, off-app payments) are not covered by support, refunds or dispute help.</p>
 <h2>8. Liability</h2>
@@ -327,6 +339,8 @@ doc("refunds.html","Refund & Cancellation Policy","When bookings can be cancelle
 </ul>
 <h2>Payments for the job (Protected Payment)</h2>
 <p>You can pay through FixMate once the pro confirms the visit. We hold the money and release it to the pro only when the job is completed. If the booking is cancelled or declined before that, the full amount is refunded automatically. Extra charges count only after you approve them in the app. If you were charged for a job that didn’t happen, or charged twice, contact us within 7 days and we will refund you in full.</p>
+<h2>FixMate Promise refunds</h2>
+<p>If a pro doesn't come, report it from the booking 30 minutes after the booked time: the booking is cancelled and everything you paid in the app is refunded automatically. If a completed job isn't right, report it within 7 days: the pro is asked to fix it free, and if it isn't sorted, FixMate can refund what you paid in the app. Referral discounts used on a refunded job are returned to your account.</p>
 <h2>Wallet payments</h2>
 <p>If you paid from your FixMate wallet, refunds for cancelled or declined jobs go back to your wallet instantly, where you can use them for your next booking. If you want money that you added to your wallet refunded to your bank, contact us and we’ll send it back to the original payment method.</p>
 <h2>Cash payments</h2>
@@ -354,10 +368,60 @@ doc("contact.html","Contact","How to reach the FixMate team.","Contact us",f"""
 <div class="note">FixMate Support can only help with jobs that were booked, discussed and paid through the app.</div>
 """)
 
+# ---------------- Service + town pages (for local search) ----------------
+TOWNS=[("sathyamangalam","Sathyamangalam","சத்தியமங்கலம்"),("gobichettipalayam","Gobichettipalayam","கோபிசெட்டிபாளையம்"),
+       ("erode","Erode","ஈரோடு"),("bhavani","Bhavani","பவானி"),("coimbatore","Coimbatore","கோயம்புத்தூர்"),("tiruppur","Tiruppur","திருப்பூர்")]
+SERVICES=[
+ ("plumber","Plumber","பிளம்பர்","Plumbing","leaking taps, blocked drains, pipe and tank repairs, bathroom fittings and water motors",["Tap or pipe leak","Blocked drain or sink","Overhead tank cleaning or float valve","New bathroom fittings","Water motor problems"]),
+ ("electrician","Electrician","எலக்ட்ரீஷியன்","Electrical","wiring faults, switches and sockets, fans and lights, inverters and MCB trips",["Fan or light not working","Switch board or socket repair","Inverter and battery setup","MCB keeps tripping","New wiring for a room"]),
+ ("carpenter","Carpenter","தச்சர்","Carpentry","furniture repair, doors and windows, locks, shelves and custom woodwork",["Door not closing or lock repair","Broken chair, table or bed","Wardrobe or kitchen cabinet hinges","Shelves and wall mounting","Custom woodwork"]),
+ ("painter","Painter","பெயிண்டர்","Painting","interior and exterior painting, touch-ups and waterproofing",["Room repainting","Exterior walls","Damp patches and waterproofing","Touch-ups before a function","Gate and grill painting"]),
+ ("home-cleaning","Home cleaning","வீடு சுத்தம்","Home Cleaning","deep cleaning of homes, kitchens, bathrooms and sofas",["Full home deep clean","Kitchen degreasing","Bathroom cleaning","Sofa and carpet cleaning","Before or after a function"]),
+ ("ac-service","AC service & repair","ஏசி சர்வீஸ்","AC & Appliances","AC servicing, gas top-up, fridge, washing machine and RO repairs",["AC service before summer","AC not cooling","Washing machine repair","Fridge repair","RO water purifier service"]),
+ ("pest-control","Pest control","பூச்சி கட்டுப்பாடு","Pest Control","cockroaches, termites, mosquitoes and bed bugs",["Cockroach treatment","Termite treatment","Mosquito control","Bed bugs","Before the monsoon"]),
+ ("gardener","Gardener","தோட்டக்காரர்","Gardening","lawn care, hedge trimming, planting and garden clean-ups",["Lawn mowing","Hedge and tree trimming","New plants and pots","Garden clean-up","Regular maintenance"]),
+ ("mason","Mason & tiling","கொத்தனார்","Masonry & Tiling","tiling, plastering, cracks and small civil work",["Broken floor or wall tiles","Wall cracks and plastering","Small construction work","Bathroom re-tiling","Compound wall repairs"]),
+ ("cctv-installation","CCTV & Wi-Fi setup","சிசிடிவி நிறுவல்","CCTV & Networking","CCTV cameras, Wi-Fi, networking and smart home setup",["New CCTV cameras","CCTV not recording","Wi-Fi coverage at home","Network cabling","Video doorbell setup"]),
+]
+landing=[]
+for skey,sname,sta,cat,what,jobs in SERVICES:
+    for tkey,tname,tta in TOWNS:
+        fname=f"{skey}-{tkey}.html"; landing.append(fname[:-5])
+        others=" · ".join(f'<a href="/{skey}-{k}">{n}</a>' for k,n,_ in TOWNS if k!=tkey)
+        more=" · ".join(f'<a href="/{k}-{tkey}">{n}</a>' for k,n,_,_,_,_ in SERVICES if k!=skey)
+        joblist="".join(f"<li>{j}</li>" for j in jobs)
+        page(fname,f"{sname} in {tname} · Book on FixMate",
+f"Book a {sname.lower()} in {tname} on FixMate: see real prices and reviews, book a time, pay safely in the app. {sta} — {tta}.",
+f"""<section class="err" style="text-align:left"><div class="wrap" style="max-width:760px">
+<p class="kicker" style="margin-bottom:10px">{tname} · {tta}</p>
+<h1>{sname} in {tname}</h1>
+<p class="lead">Need help with {what}? FixMate shows you local pros in and around {tname} — their prices, reviews from real bookings and when they're free. Book a time, chat in the app and pay safely. Your phone number stays private.</p>
+<p style="margin-top:6px"><b lang="ta">{tname}-ல் {sta} தேவையா? FixMate ஆப்பில் அருகிலுள்ள நம்பகமான பணியாளர்களைப் பதிவு செய்யுங்கள்.</b></p>
+<div class="actions" style="margin:22px 0"><a class="btn primary" href="/#early-access">Get the FixMate app <span class="arr">→</span></a></div>
+<h2>Common {cat.lower()} jobs</h2><ul>{joblist}</ul>
+<h2>Why book through FixMate</h2><ul>
+<li><b>Real prices up front.</b> Each pro sets their own price, and you see it before you book.</li>
+<li><b>Start code.</b> You get a 4-digit code, so you know it's really your pro at the door.</li>
+<li><b>Pay safely.</b> Pay in the app by UPI or card — FixMate holds the money until the job is done. Cash works too.</li>
+<li><b>FixMate Promise.</b> Free fix within 7 days if something isn't right. Pro didn't come? Full refund.</li>
+<li><b>Can't find what you need?</b> Post a request and pros nearby send you quotes.</li>
+</ul>
+<h2>Are you a {sname.lower()} in {tname}?</h2>
+<p>Join FixMate for free, set your own prices and get jobs from customers near you. Your first 5 jobs have no commission.</p>
+<p style="margin-top:28px;color:var(--muted,#5b6763);font-size:15px">{sname} in other towns: {others}</p>
+<p style="color:var(--muted,#5b6763);font-size:15px">Other services in {tname}: {more}</p>
+</div></section>
+""")
+# Index of all service pages
+rows="".join(f'<li><b>{n}</b>: '+" · ".join(f'<a href="/{k}-{tk}">{tn}</a>' for tk,tn,_ in TOWNS)+"</li>" for k,n,_,_,_,_ in SERVICES)
+page("services.html","Home services near you · FixMate","Plumbers, electricians, cleaners, carpenters, AC technicians and more in Sathyamangalam, Gobichettipalayam, Erode, Bhavani, Coimbatore and Tiruppur.",
+f'<section class="err" style="text-align:left"><div class="wrap" style="max-width:760px"><h1>Home services near you</h1><p class="lead">Book trusted local pros on FixMate.</p><ul>{rows}</ul></div></section>\n')
+landing.append("services")
+
 # ---------------- 404, robots, sitemap ----------------
 page("404.html","Page not found · FixMate","This page doesn't exist.",'<section class="err"><div class="wrap"><span class="code">404</span><h1>This page has moved, or never existed.</h1><p>Check the address, or head back to the home page.</p><a class="btn primary" href="/">Back to FixMate <span class="arr">→</span></a></div></section>\n')
 open(os.path.join(D,"robots.txt"),"w").write("User-agent: *\nAllow: /\nSitemap: https://fixmateworks.com/sitemap.xml\n")
-urls=["","privacy","terms","refunds","delete-account","contact"]
+urls=["","privacy","terms","refunds","delete-account","contact"]+landing
 open(os.path.join(D,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"  <url><loc>https://fixmateworks.com/{u}</loc></url>\n" for u in urls)+"</urlset>\n")
 open(os.path.join(D,"README.md"),"w").write("""# FixMate website
 

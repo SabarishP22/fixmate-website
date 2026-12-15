@@ -1,7 +1,7 @@
 import os, re, datetime
 D=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EMAIL="support@fixmateworks.com"
-UPDATED="10 December 2026"
+UPDATED="15 December 2026"
 LEGAL=[("privacy","Privacy policy"),("terms","Terms of service"),("refunds","Refunds & cancellations"),("delete-account","Delete your account"),("contact","Contact")]
 def page(fname, title, desc, body, home=False):
     slug='' if fname=='index.html' else fname.replace('.html','')
@@ -44,7 +44,7 @@ def page(fname, title, desc, body, home=False):
     <div><h4>Legal</h4><ul><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/refunds">Refunds</a></li><li><a href="/delete-account">Delete account</a></li></ul></div>
     <div><h4>Contact</h4><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="/contact">Grievance officer</a></li></ul></div>
   </div>
-  <div class="legal"><span>© 2026 FixMate · Sabarish P</span><span>Made in India</span></div>
+  <div class="legal"><span>© 2026 FixMate</span><span>Made in India</span></div>
 </div></footer>
 <script>(()=>{{const h=document.querySelector('header.site');const f=()=>h.classList.toggle('scrolled',scrollY>8);f();addEventListener('scroll',f,{{passive:true}})}})()</script>
 </body>
@@ -160,7 +160,7 @@ f"""<section class="hero"><div class="wrap">
 
 # ---------------- Privacy ----------------
 doc("privacy.html","Privacy Policy","How FixMate collects, uses, shares and protects your personal data, and how to delete it.","Privacy Policy",f'''
-<p>This policy explains what personal data the FixMate app and website (“FixMate”, “we”, “us”) collect, why, who we share it with, how long we keep it, and the choices you have. FixMate is run by Sabarish P, a sole proprietor based in Sathyamangalam, Tamil Nadu, India, who is the data fiduciary under India’s Digital Personal Data Protection Act, 2023.</p>
+<p>This policy explains what personal data the FixMate app and website (“FixMate”, “we”, “us”) collect, why, who we share it with, how long we keep it, and the choices you have. FixMate is based in Tamil Nadu, India, and is the data fiduciary under India’s Digital Personal Data Protection Act, 2023.</p>
 <div class="toc"><a href="#collect">What we collect</a><a href="#use">How we use it</a><a href="#see">Who sees what</a><a href="#share">Sharing</a><a href="#keep">Retention</a><a href="#delete">Deletion</a><a href="#rights">Your rights</a><a href="#security">Security</a><a href="#contact">Contact</a></div>
 
 <h2 id="collect">1. Data we collect</h2>
@@ -238,7 +238,7 @@ doc("privacy.html","Privacy Policy","How FixMate collects, uses, shares and prot
 <p>If we change this policy we’ll update the date above, and tell you in the app for important changes.</p>
 
 <h2 id="contact">11. Contact and Grievance Officer</h2>
-<p>Sabarish P, Sathyamangalam, Tamil Nadu, India · <a href="mailto:{EMAIL}">{EMAIL}</a><br>We reply within 7 days and resolve grievances within 30 days.</p>
+<p>FixMate Support, Tamil Nadu, India · <a href="mailto:{EMAIL}">{EMAIL}</a><br>We reply within 7 days and resolve grievances within 30 days.</p>
 ''')
 
 # ---------------- Delete account ----------------
@@ -276,7 +276,7 @@ doc("delete-account.html","Delete your account","How to delete your FixMate acco
 
 # ---------------- Terms ----------------
 doc("terms.html","Terms of Service","The rules for using FixMate as a customer or a pro.","Terms of Service",f'''
-<p>These terms are an agreement between you and Sabarish P (“FixMate”, “we”), who runs the FixMate app and website. By creating an account you agree to them. If you don’t agree, please don’t use FixMate.</p>
+<p>These terms are an agreement between you and FixMate (“FixMate”, “we”), which runs the FixMate app and website. By creating an account you agree to them. If you don’t agree, please don’t use FixMate.</p>
 <h2>1. What FixMate is</h2>
 <p>FixMate is a marketplace that connects people who need home services (“customers”) with independent professionals (“pros”). Pros are independent and are not our employees or agents. The service contract for a job is between the customer and the pro. We are not responsible for the quality, safety or legality of services, but we will help resolve problems reported through the app.</p>
 <h2>2. Your account</h2>
@@ -360,8 +360,7 @@ doc("contact.html","Contact","How to reach the FixMate team.","Contact us",f"""
 <p>A real person reads every message. We reply within 2 working days.</p>
 <dl class="contact">
 <div><dt>Email</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a><br><span style="color:var(--ink-2)">Bookings, payments, your account, or working with us.</span></dd></div>
-<div><dt>Address</dt><dd>FixMate (Sabarish P)<br>Sathyamangalam, Erode District<br>Tamil Nadu, India</dd></div>
-<div><dt>Grievance officer</dt><dd>Sabarish P · <a href="mailto:{EMAIL}?subject=Grievance">{EMAIL}</a><br><span style="color:var(--ink-2)">Acknowledged within 24 hours, resolved within 15 days.</span></dd></div>
+<div><dt>Grievance officer</dt><dd>FixMate Grievance Officer · <a href="mailto:{EMAIL}?subject=Grievance">{EMAIL}</a><br><span style="color:var(--ink-2)">Acknowledged within 24 hours, resolved within 15 days.</span></dd></div>
 </dl>
 <h2>Report a safety issue</h2>
 <p>If you feel unsafe, call local emergency services first (<strong>112</strong> in India). Then tell us, with the booking number, and we’ll act quickly.</p>

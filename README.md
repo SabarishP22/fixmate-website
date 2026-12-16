@@ -11,3 +11,25 @@ account-deletion page (linked from Google Play) and contact page. Hosted on GitH
 URLs for Google Play Console:
 - Privacy policy: https://fixmateworks.com/privacy
 - Account deletion: https://fixmateworks.com/delete-account
+
+## Admin website (`/admin`)
+
+A separate sign-in area for the FixMate super admin and admins at https://fixmateworks.com/admin/login. The rest of the
+site is unchanged and still has no sign-in. Files: `admin/` (`login/index.html`, `index.html`, `admin.js`, `login.js`,
+`dashboard.js`, `admin.css`, `config.js`); written by hand, not by `tools/site.py`. Search engines are told to skip it
+(`noindex` and `robots.txt`).
+
+How it works: the admin picks the server (Live or Staging; each has its own Firebase project and accounts) and signs in
+with Google or email and password through Firebase. The page trades that sign-in for a FixMate session at
+`POST /api/v1/auth/admin/firebase`, which lets in existing admins only and never creates an account. Every admin API call
+is checked on the server; the Live, Orders, Payments and Wallets tabs also need live-tracking access, which the super
+admin gives or takes away on the Admins tab. "Forgot password?" sends Firebase's reset email (it also lets a Google-only
+admin add a password). Sessions live in the browser tab only (sessionStorage).
+
+The page needs Google's Firebase sign-in script (www.gstatic.com) and calls the FixMate server. Nothing else is loaded.
+
+Setup (`admin/config.js` holds each server's URL and public Firebase web settings):
+1. Firebase console > Authentication > Settings > Authorized domains: `fixmateworks.com` and `www.fixmateworks.com`
+   (needed for Google sign-in; email sign-in works without it).
+2. The server must allow the site's origin: `CORS_HOSTS` (the server defaults to fixmateworks.com when it's unset).
+3. The server must have the admin routes (`/auth/admin/firebase`, `/admin/live`); release the server before relying on Live.

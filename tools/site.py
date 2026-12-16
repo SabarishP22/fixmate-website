@@ -413,7 +413,7 @@ landing.append("services")
 
 # ---------------- 404, robots, sitemap ----------------
 page("404.html","Page not found · FixMate","This page doesn't exist.",'<section class="err"><div class="wrap"><span class="code">404</span><h1>This page has moved, or never existed.</h1><p>Check the address, or head back to the home page.</p><a class="btn primary" href="/">Back to FixMate <span class="arr">→</span></a></div></section>\n')
-open(os.path.join(D,"robots.txt"),"w").write("User-agent: *\nAllow: /\nSitemap: https://fixmateworks.com/sitemap.xml\n")
+open(os.path.join(D,"robots.txt"),"w").write("User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: https://fixmateworks.com/sitemap.xml\n")
 urls=["","privacy","terms","refunds","delete-account","contact"]+landing
 open(os.path.join(D,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"  <url><loc>https://fixmateworks.com/{u}</loc></url>\n" for u in urls)+"</urlset>\n")
 open(os.path.join(D,"README.md"),"w").write("""# FixMate website
@@ -429,5 +429,27 @@ account-deletion page (linked from Google Play) and contact page. Hosted on GitH
 URLs for Google Play Console:
 - Privacy policy: https://fixmateworks.com/privacy
 - Account deletion: https://fixmateworks.com/delete-account
+
+## Admin website (`/admin`)
+
+A separate sign-in area for the FixMate super admin and admins at https://fixmateworks.com/admin/login. The rest of the
+site is unchanged and still has no sign-in. Files: `admin/` (`login/index.html`, `index.html`, `admin.js`, `login.js`,
+`dashboard.js`, `admin.css`, `config.js`); written by hand, not by `tools/site.py`. Search engines are told to skip it
+(`noindex` and `robots.txt`).
+
+How it works: the admin picks the server (Live or Staging; each has its own Firebase project and accounts) and signs in
+with Google or email and password through Firebase. The page trades that sign-in for a FixMate session at
+`POST /api/v1/auth/admin/firebase`, which lets in existing admins only and never creates an account. Every admin API call
+is checked on the server; the Live, Orders, Payments and Wallets tabs also need live-tracking access, which the super
+admin gives or takes away on the Admins tab. "Forgot password?" sends Firebase's reset email (it also lets a Google-only
+admin add a password). Sessions live in the browser tab only (sessionStorage).
+
+The page needs Google's Firebase sign-in script (www.gstatic.com) and calls the FixMate server. Nothing else is loaded.
+
+Setup (`admin/config.js` holds each server's URL and public Firebase web settings):
+1. Firebase console > Authentication > Settings > Authorized domains: `fixmateworks.com` and `www.fixmateworks.com`
+   (needed for Google sign-in; email sign-in works without it).
+2. The server must allow the site's origin: `CORS_HOSTS` (the server defaults to fixmateworks.com when it's unset).
+3. The server must have the admin routes (`/auth/admin/firebase`, `/admin/live`); release the server before relying on Live.
 """)
 print("ok", sorted(os.listdir(D)))

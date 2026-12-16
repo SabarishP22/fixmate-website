@@ -1,273 +1,517 @@
 import { api, cfg, configProblem, currentEnv, environments, esc, session, signOut } from "/admin/admin.js?v=4";
 
-/** Photos on the server's own disk come back as paths; R2/S3 ones as full https links. */
-function media(u) {
-  if (!u) return null;
-  if (u.startsWith("/")) return cfg.apiBaseUrl.replace(/\/+$/, "") + u;
-  return /^https:\/\//.test(u) ? u : null;
-}
+// ---------------------------------------------------------------- setup
 
 const s0 = session();
 if (!s0 || configProblem()) location.replace("/admin/login/");
 
 const me = s0?.user || {};
 const canLive = !!(me.isSuperAdmin || me.canLiveTrack);
-document.getElementById("me").textContent = me.fullName || me.email || "";
-document.getElementById("role").textContent = me.isSuperAdmin ? "Super admin" : "Admin";
+const $ = (id) => document.getElementById(id);
+const view = $("view");
+
+$("me").textContent = me.fullName || me.email || "";
+$("role").textContent = me.isSuperAdmin ? "Super admin" : "Admin";
+$("avatar").textContent = (me.fullName || me.email || "?").trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 if (currentEnv() !== "production") {
-  const envTag = document.getElementById("env");
-  envTag.textContent = environments().find((e) => e.key === currentEnv())?.label || currentEnv();
-  envTag.hidden = false;
+  $("env").textContent = environments().find((e) => e.key === currentEnv())?.label || currentEnv();
+  $("env").hidden = false;
 }
-document.getElementById("signout").addEventListener("click", async () => { await signOut(); location.replace("/admin/login/"); });
+$("signout").addEventListener("click", async () => { await signOut(); location.replace("/admin/login/"); });
 
-const msgEl = document.getElementById("msg");
-const show = (t) => { msgEl.textContent = t || ""; msgEl.hidden = !t; };
-const view = document.getElementById("view");
-
-const TABS = [
-  ...(canLive ? [["live", "Live"], ["orders", "Orders"], ["payments", "Payments"], ["wallets", "Wallets"]] : []),
-  ["verifications", "Verifications"],
-  ["admins", "Admins"],
-];
-let tab = (location.hash || "").slice(1);
-if (!TABS.some(([k]) => k === tab)) tab = TABS[0][0];
-
-const state = { live: null, events: [], since: null, verifications: null, admins: null, updated: null, kind: "all" };
-const KINDS = [["all", "Everything"], ["booking", "Bookings"], ["payment", "Payments"], ["wallet", "Wallets"], ["review", "Reviews"], ["signup", "Sign-ups"]];
-
+const show = (t) => { $("msg").textContent = t || ""; $("msg").hidden = !t; };
 function fail(e) {
   if (e.message === "signed-out") { location.replace("/admin/login/"); return; }
   show(e.message);
 }
 
-// ---------- tabs (scroll sideways on small screens, and swipe left/right on the content)
+// ---------------------------------------------------------------- icons (inline, no external requests)
 
-function renderTabs() {
-  const counts = { live: state.live?.summary?.waitingForPro, verifications: state.verifications?.length };
-  document.getElementById("tabs").innerHTML = TABS.map(([k, label]) =>
-    `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${label}${counts[k] ? `<span class="count">${counts[k]}</span>` : ""}</button>`).join("");
-  document.querySelector(`[data-tab="${tab}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  overview: I('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
+  orders: I('<path d="M9 5h10M9 12h10M9 19h10"/><circle cx="4.5" cy="5" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="19" r="1.2"/>'),
+  payments: I('<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M7 15h3"/>'),
+  wallets: I('<path d="M4 7a2 2 0 0 1 2-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 13.5h2"/>'),
+  verifications: I('<path d="M12 3l7 3v6c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/>'),
+  admins: I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.7 2.6 3 5.2"/>'),
+  booking: I('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  payment: I('<path d="M12 3v18M16.5 7.5c-.8-1.3-2.4-2-4.5-2-2.6 0-4.3 1.3-4.3 3.1 0 4.4 9 2.3 9 6.6 0 1.9-1.9 3.3-4.7 3.3-2.3 0-4-.8-4.9-2.2"/>'),
+  wallet: I('<path d="M4 7a2 2 0 0 1 2-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 13.5h2"/>'),
+  review: I('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5z"/>'),
+  signup: I('<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.4 3.4-5.5 6.5-5.5 1.3 0 2.5.4 3.5 1M18 14v6M15 17h6"/>'),
+  active: I('<path d="M3 12h4l3-7 4 14 3-7h4"/>'),
+  done: I('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/>'),
+  money: I('<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>'),
+  users: I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/>'),
+  search: I('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'),
+  close: I('<path d="M6 6l12 12M18 6L6 18"/>'),
+};
+
+// ---------------------------------------------------------------- formatting
+
+const rupees = (n) => "₹" + Math.round(Number(n || 0)).toLocaleString("en-IN");
+const dt = (ms) => ms ? new Date(ms).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+function ago(ms) {
+  if (!ms) return "";
+  const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  if (s < 45) return "just now";
+  if (s < 3600) return Math.round(s / 60) + " min ago";
+  if (s < 86400) return Math.round(s / 3600) + " h ago";
+  return dt(ms);
 }
-document.getElementById("tabs").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-tab]");
-  if (b) go(b.dataset.tab);
-});
-function go(k) { tab = k; history.replaceState(null, "", "#" + k); show(""); renderTabs(); render(); load(); }
-
-let touchX = null, touchY = null;
-view.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
-view.addEventListener("touchend", (e) => {
-  if (touchX == null) return;
-  const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
-  touchX = null;
-  if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx)) return;
-  const i = TABS.findIndex(([k]) => k === tab) + (dx < 0 ? 1 : -1);
-  if (i >= 0 && i < TABS.length) go(TABS[i][0]);
-});
-
-// ---------- formatting
-
-const rupees = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
-const time = (ms) => ms ? new Date(ms).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
 const slot = (m) => { const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, "0"); return `${((h + 11) % 12) + 1}:${mm} ${h < 12 ? "AM" : "PM"}`; };
-const STATUS = { REQUESTED: "Waiting for the pro", ACCEPTED: "Confirmed", IN_PROGRESS: "Work in progress", COMPLETED: "Completed", REJECTED: "Declined", CANCELLED: "Cancelled" };
-const PURPOSE = { BOOKING_FEE: "Booking fee", WALLET_TOPUP: "Pro wallet top-up", JOB_PAYMENT: "Job payment", CUSTOMER_TOPUP: "Customer wallet top-up", BUNDLE: "Bill payment" };
+function when(o) {
+  const d = new Date(o.date + "T00:00:00");
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const diff = Math.round((d - today) / 86400000);
+  const day = diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : diff === -1 ? "Yesterday" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return o.instant ? `${day}, as soon as possible` : `${day}, ${slot(o.startMinute)}`;
+}
+const pill = (text, tone = "") => `<span class="pill ${tone}">${esc(text)}</span>`;
 
-function paidPill(o) {
-  if (o.jobPaid) return `<span class="pill good">Paid in app</span>`;
-  if (o.cashStatus === "CONFIRMED") return `<span class="pill good">Cash, confirmed by both</span>`;
-  if (o.cashStatus === "CLAIMED") return `<span class="pill warn">Cash, waiting for customer</span>`;
-  if (o.cashStatus === "DISPUTED") return `<span class="pill bad">Cash disputed</span>`;
-  if (o.status === "COMPLETED") return `<span class="pill warn">Not paid yet</span>`;
-  return o.paidAmount > 0 ? `<span class="pill">${rupees(o.paidAmount)} paid</span>` : "";
+// ---------------------------------------------------------------- order progress (the same steps the customer sees)
+
+const STEPS = ["Booked", "Accepted", "Started", "Completed", "Paid", "Reviewed"];
+const isPaid = (o) => o.jobPaid || o.cashStatus === "CONFIRMED";
+const isStopped = (o) => o.status === "CANCELLED" || o.status === "REJECTED";
+
+/** Index of the step the order is waiting on (STEPS.length when every step is done). */
+function stepOf(o) {
+  switch (o.status) {
+    case "REQUESTED": case "REJECTED": return 1;
+    case "ACCEPTED": return 2;
+    case "IN_PROGRESS": return 3;
+    case "CANCELLED": return 1;
+    case "COMPLETED": return !isPaid(o) ? 4 : !o.reviewed ? 5 : 6;
+    default: return 0;
+  }
+}
+function stage(o) {
+  if (o.status === "REJECTED") return { label: "Declined by the pro", tone: "bad" };
+  if (o.status === "CANCELLED") return { label: "Cancelled", tone: "bad" };
+  if (o.status === "REQUESTED") return { label: "Waiting for the pro", tone: "warn" };
+  if (o.status === "ACCEPTED") return { label: "Confirmed", tone: "info" };
+  if (o.status === "IN_PROGRESS") return { label: "Work in progress", tone: "info" };
+  if (o.cashStatus === "DISPUTED") return { label: "Cash disputed", tone: "bad" };
+  if (!isPaid(o)) return { label: o.cashStatus === "CLAIMED" ? "Cash, waiting for customer" : "Done, payment open", tone: "warn" };
+  if (!o.reviewed) return { label: "Paid, no review yet", tone: "good" };
+  return { label: "Finished", tone: "good" };
+}
+function stepper(o, mini = false) {
+  const at = stepOf(o), stop = isStopped(o);
+  const label = (i) => stop && i === at ? (o.status === "REJECTED" ? "Declined" : "Cancelled") : STEPS[i];
+  return `<ol class="steps${mini ? " mini" : ""}${stop ? " stopped" : ""}" aria-label="Progress: ${esc(stage(o).label)}">${STEPS.map((_, i) =>
+    `<li class="${i < at ? "done" : i === at ? "now" : ""}">${esc(label(i))}</li>`).join("")}</ol>`;
+}
+function payPills(o) {
+  const out = [];
+  if (o.jobPaid) out.push(pill("Customer paid in app", "good"));
+  else if (o.cashStatus === "CONFIRMED") out.push(pill("Cash, confirmed by both", "good"));
+  else if (o.cashStatus === "CLAIMED") out.push(pill("Pro says cash received", "warn"));
+  else if (o.cashStatus === "DISPUTED") out.push(pill("Cash disputed", "bad"));
+  else if (o.paidAmount > 0) out.push(pill(rupees(o.paidAmount) + " paid so far", "info"));
+  const fee = { PAID: ["Platform fee paid", "good"], WAIVED: ["Platform fee free", "plain"], PENDING: ["Platform fee pending", "warn"], REFUNDED: ["Platform fee refunded", "violet"] }[o.feeStatus];
+  if (fee) out.push(pill(fee[0], fee[1]));
+  if (o.isContract) out.push(pill(o.contractStatus ? "Contract " + o.contractStatus.toLowerCase() : "Contract job", "violet"));
+  if (o.instant) out.push(pill("Need it now", "info"));
+  if (o.reviewed && o.rating) out.push(pill(o.rating + "★ review", "warn"));
+  return out.join("");
 }
 
-function orderCard(o) {
-  const contract = o.isContract ? `<span class="pill">${o.contractStatus ? "Contract: " + esc(o.contractStatus.toLowerCase()) : "Contract job"}</span>` : "";
-  const review = o.reviewed ? `<span class="pill good">Reviewed${o.rating ? " " + o.rating + "★" : ""}</span>` : "";
-  return `<div class="card-a"><div class="row">
-    <span class="title">#${o.id} · ${esc(o.serviceTitle)}</span><span class="amount">${rupees(o.total)}</span></div>
-    <div class="meta">${esc(o.customerName)} → ${esc(o.proName)} · ${esc(o.date)} ${slot(o.startMinute)}${o.lastEvent ? " · " + esc(o.lastEvent) : ""}</div>
-    <div class="actions"><span class="pill">${STATUS[o.status] || esc(o.status)}</span>${paidPill(o)}${review}${contract}</div></div>`;
+// ---------------------------------------------------------------- state
+
+const NAV = [
+  ...(canLive ? [["overview", "Overview", "Live tracking"], ["orders", "Orders"], ["payments", "Payments"], ["wallets", "Wallets"]] : []),
+  ["verifications", "Verifications", "Manage"],
+  ["admins", "Admins"],
+];
+const TITLES = {
+  overview: ["Overview", "Everything happening on FixMate right now"],
+  orders: ["Orders", "Every booking, with the same steps the customer sees"],
+  payments: ["Payments", "Money paid through FixMate"],
+  wallets: ["Wallets", "Top-ups, earnings and withdrawals in customer and pro wallets"],
+  verifications: ["Verifications", "Identity checks waiting for a decision"],
+  admins: ["Admins", me.isSuperAdmin ? "Who can see live tracking" : "People with admin access"],
+};
+const state = {
+  live: null, events: [], seen: new Set(), fresh: new Set(), since: null, updated: null, paused: false, error: false,
+  verifications: null, admins: null,
+  feedKind: "all", orderFilter: "active", orderQuery: "", payFilter: "all", walletFilter: "all", open: null,
+};
+let page = (location.hash || "").slice(1);
+if (!NAV.some(([k]) => k === page)) page = NAV[0][0];
+
+// ---------------------------------------------------------------- navigation
+
+function renderNav() {
+  const s = state.live?.summary || {};
+  const badges = { orders: [s.waitingForPro, "warn"], verifications: [state.verifications?.length, ""] };
+  $("nav").innerHTML = NAV.map(([k, label, group]) => {
+    const [n, tone] = badges[k] || [];
+    return `${group ? `<div class="group">${group}</div>` : ""}<button type="button" data-nav="${k}" ${k === page ? 'aria-current="page"' : ""}>${ICON[k]}<span>${label}</span>${n ? `<span class="badge ${tone}">${n}</span>` : ""}</button>`;
+  }).join("");
+}
+window.addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k !== page && NAV.some(([n]) => n === k)) go(k); });
+$("nav").addEventListener("click", (e) => { const b = e.target.closest("[data-nav]"); if (b) go(b.dataset.nav); });
+function go(k, opts = {}) {
+  page = k; Object.assign(state, opts);
+  history.replaceState(null, "", "#" + k);
+  show(""); closeDrawer(); renderNav(); render(); load();
+  window.scrollTo({ top: 0 });
 }
 
-// ---------- views
+function renderHeader() {
+  const [t, sub] = TITLES[page];
+  $("title").textContent = t; $("subtitle").textContent = sub;
+  const p = $("pulse"), live = ["overview", "orders", "payments", "wallets"].includes(page);
+  p.hidden = !live; $("pause").hidden = !live;
+  p.className = "pulse" + (state.paused ? " paused" : state.error ? " err" : "");
+  $("updated").textContent = state.paused ? "Paused" : state.error ? "Can't reach the server, retrying" : state.updated ? "Live · updated " + ago(state.updated) : "Connecting…";
+  $("pause").textContent = state.paused ? "Resume" : "Pause";
+  $("pause").setAttribute("aria-pressed", String(state.paused));
+}
+$("pause").addEventListener("click", () => { state.paused = !state.paused; renderHeader(); if (!state.paused) load(); });
 
-function renderLive() {
+// ---------------------------------------------------------------- overview
+
+function kpi(icon, label, value, foot) {
+  return `<div class="panel kpi"><div class="label">${ICON[icon]}${label}</div><div class="value num">${value}</div><div class="foot">${foot}</div></div>`;
+}
+function renderOverview() {
   const l = state.live;
-  if (!l) return `<p class="empty">Loading…</p>`;
+  if (!l) return loading();
   const s = l.summary || {};
-  const stats = [
-    ["Waiting for a pro", s.waitingForPro], ["Confirmed", s.confirmed], ["In progress", s.inProgress],
-    ["Completed today", s.completedToday], ["Cancelled today", s.cancelledToday], ["Paid today", rupees(s.paidToday)],
-    ["Top-ups today", rupees(s.topUpsToday)], ["New users today", s.newUsersToday], ["Done but unpaid", s.unpaidCompleted],
-  ].map(([k, v]) => `<div class="stat"><b>${v ?? 0}</b><span>${k}</span></div>`).join("");
-  const label = Object.fromEntries(KINDS);
-  const events = state.events.filter((e) => state.kind === "all" || e.kind === state.kind);
-  const feed = events.length ? events.slice(0, 100).map((e) => `<div class="card-a"><div class="row">
-      <span class="kind">${esc(label[e.kind] || e.kind)}</span>
-      <span class="title">${esc(e.title)}</span><span class="meta end">${time(e.at)}</span></div>
-      ${e.detail ? `<div class="meta">${esc(e.detail)}</div>` : ""}</div>`).join("") : `<p class="empty">Nothing here yet today.</p>`;
-  const chips = KINDS.map(([k, t]) => `<button type="button" data-kind="${k}" aria-pressed="${state.kind === k}">${t}</button>`).join("");
-  return `<p class="updated">Updated ${time(state.updated)} · refreshes every 10 seconds</p>
-    <div class="grid">${stats}</div><div class="section"><h2>What just happened</h2><div class="chips">${chips}</div><div class="list">${feed}</div></div>`;
+  const active = (s.waitingForPro || 0) + (s.confirmed || 0) + (s.inProgress || 0);
+  const kpis = `<div class="kpis">
+    ${kpi("active", "Active orders", active, `<b>${s.waitingForPro || 0}</b> waiting · <b>${s.confirmed || 0}</b> confirmed · <b>${s.inProgress || 0}</b> working`)}
+    ${kpi("done", "Completed today", s.completedToday || 0, `<b>${s.cancelledToday || 0}</b> cancelled today`)}
+    ${kpi("money", "Money in today", rupees((s.paidToday || 0) + (s.topUpsToday || 0)), `<b>${rupees(s.paidToday)}</b> payments · <b>${rupees(s.topUpsToday)}</b> top-ups`)}
+    ${kpi("users", "New people today", s.newUsersToday || 0, "Customers and pros who joined")}
+  </div>`;
+  const alert = (n, tone, text, sub, filter) => `<button class="alert ${n ? "on " + tone : ""}" type="button" data-goto-orders="${filter}">
+    <span class="dot"></span><b class="num">${n || 0}</b><span>${text}</span><small>${sub}</small></button>`;
+  const alerts = `<div class="alerts">
+    ${alert(s.waitingForPro, "warn", "waiting for a pro to accept", "View", "REQUESTED")}
+    ${alert(s.unpaidCompleted, "bad", "finished but not paid", "View", "unpaid")}
+    ${alert((l.orders || []).filter((o) => o.cashStatus === "DISPUTED").length, "bad", "cash payments disputed", "View", "attention")}
+  </div>`;
+  const inMotion = (l.orders || []).filter((o) => !isStopped(o) && stepOf(o) < STEPS.length)
+    .sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 8);
+  const orders = `<section class="panel"><div class="panel-head"><h2>Orders in motion</h2><span class="hint">Latest change first</span>
+      <div class="right"><button class="ghost-btn small" type="button" data-goto-orders="all">All orders</button></div></div>
+    ${inMotion.length ? `<div class="orders">${inMotion.map(orderRow).join("")}</div>` : empty("No open orders right now", "New bookings appear here the moment they're made.")}</section>`;
+  return kpis + alerts + `<div class="grid2">${orders}${feedPanel()}</div>`;
+}
+function orderRow(o) {
+  const st = stage(o);
+  return `<div class="order" data-order="${o.id}" role="button" tabindex="0">
+    <div class="head"><span class="id">#${o.id}</span><span class="svc">${esc(o.serviceTitle)}</span>${pill(st.label, st.tone)}</div>
+    <div class="amt num">${rupees(o.total)}</div>
+    <div class="who">${esc(o.customerName)}<span class="arrow">→</span>${esc(o.proName)}</div>
+    <div class="when">${esc(when(o))}</div>
+    <div class="track">${stepper(o)}</div>
+    <div class="note">${payPills(o)}${o.lastEvent ? `<span>Latest: ${esc(o.lastEvent)} · ${ago(o.updatedAt)}</span>` : ""}</div>
+  </div>`;
 }
 
+// ---------------------------------------------------------------- activity feed
+
+const KINDS = [["all", "All"], ["booking", "Bookings"], ["payment", "Payments"], ["wallet", "Wallets"], ["review", "Reviews"], ["signup", "Sign-ups"]];
+function feedPanel() {
+  const list = state.events.filter((e) => state.feedKind === "all" || e.kind === state.feedKind).slice(0, 80);
+  return `<section class="panel"><div class="panel-head"><h2>Live activity</h2><span class="hint">${state.events.length} events</span></div>
+    <div class="chips">${KINDS.map(([k, t]) => `<button type="button" data-kind="${k}" aria-pressed="${state.feedKind === k}">${t}</button>`).join("")}</div>
+    ${list.length ? `<ul class="feed">${list.map(feedItem).join("")}</ul>` : empty("Nothing yet", "Bookings, payments, top-ups, reviews and sign-ups show up here as they happen.")}</section>`;
+}
+function feedItem(e) {
+  const key = evKey(e);
+  return `<li class="k-${esc(e.kind)}${state.fresh.has(key) ? " fresh" : ""}"${e.bookingId ? ` data-booking="${e.bookingId}"` : ""}>
+    <span class="ic">${ICON[e.kind] || ICON.booking}</span>
+    <div><div class="t">${esc(e.title)}</div>${e.detail ? `<div class="d">${esc(e.detail)}</div>` : ""}</div>
+    <span class="at" title="${esc(dt(e.at))}">${ago(e.at)}</span></li>`;
+}
+const evKey = (e) => `${e.kind}|${e.at}|${e.title}|${e.bookingId || ""}`;
+
+// ---------------------------------------------------------------- orders
+
+const ORDER_FILTERS = [
+  ["active", "Active", (o) => ["REQUESTED", "ACCEPTED", "IN_PROGRESS"].includes(o.status)],
+  ["attention", "Needs attention", (o) => o.status === "REQUESTED" || (o.status === "COMPLETED" && !isPaid(o)) || o.cashStatus === "DISPUTED"],
+  ["done", "Completed", (o) => o.status === "COMPLETED"],
+  ["stopped", "Cancelled", isStopped],
+  ["all", "All", () => true],
+];
+const EXTRA = { REQUESTED: (o) => o.status === "REQUESTED", unpaid: (o) => o.status === "COMPLETED" && !isPaid(o) };
+function pipelineCounts(orders) {
+  return [
+    ["REQUESTED", "Waiting for pro", (o) => o.status === "REQUESTED"],
+    ["ACCEPTED", "Confirmed", (o) => o.status === "ACCEPTED"],
+    ["IN_PROGRESS", "Working", (o) => o.status === "IN_PROGRESS"],
+    ["unpaid", "Payment open", (o) => o.status === "COMPLETED" && !isPaid(o)],
+    ["paid", "Paid", (o) => o.status === "COMPLETED" && isPaid(o) && !o.reviewed],
+    ["reviewed", "Reviewed", (o) => o.status === "COMPLETED" && isPaid(o) && o.reviewed],
+  ].map(([k, label, f]) => ({ k, label, f, n: orders.filter(f).length }));
+}
 function renderOrders() {
   const l = state.live;
-  if (!l) return `<p class="empty">Loading…</p>`;
-  const stages = [
-    ["Waiting for the pro", (o) => o.status === "REQUESTED"],
-    ["Confirmed", (o) => o.status === "ACCEPTED"],
-    ["Work in progress", (o) => o.status === "IN_PROGRESS"],
-    ["Done, payment open", (o) => o.status === "COMPLETED" && !o.jobPaid && o.cashStatus !== "CONFIRMED"],
-    ["Done and paid", (o) => o.status === "COMPLETED" && (o.jobPaid || o.cashStatus === "CONFIRMED") && !o.reviewed],
-    ["Reviewed", (o) => o.status === "COMPLETED" && (o.jobPaid || o.cashStatus === "CONFIRMED") && o.reviewed],
-    ["Cancelled or declined", (o) => o.status === "CANCELLED" || o.status === "REJECTED"],
-  ];
-  const out = stages.map(([title, f]) => {
-    const list = (l.orders || []).filter(f);
-    return list.length ? `<div class="section"><h2>${title} (${list.length})</h2><div class="list">${list.map(orderCard).join("")}</div></div>` : "";
-  }).join("");
-  return `<p class="updated">Updated ${time(state.updated)}</p>` + (out || `<p class="empty">No orders yet.</p>`);
+  if (!l) return loading();
+  const all = l.orders || [];
+  const pipe = pipelineCounts(all);
+  const f = ORDER_FILTERS.find(([k]) => k === state.orderFilter)?.[2] || pipe.find((p) => p.k === state.orderFilter)?.f || EXTRA[state.orderFilter] || (() => true);
+  const q = state.orderQuery.trim().toLowerCase();
+  const rows = all.filter(f).filter((o) => !q || `#${o.id} ${o.id} ${o.serviceTitle} ${o.customerName} ${o.proName}`.toLowerCase().includes(q))
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+  return `<section class="panel">
+    <div class="pipeline">${pipe.map((p) => `<button type="button" data-ofilter="${p.k}" aria-pressed="${state.orderFilter === p.k}"><b class="num">${p.n}</b><span>${p.label}</span></button>`).join("")}</div>
+    <div class="toolbar"><label class="search">${ICON.search}<input id="oq" type="search" placeholder="Search order #, service, customer or pro" value="${esc(state.orderQuery)}" autocomplete="off"></label>
+      <div class="seg" role="group">${ORDER_FILTERS.map(([k, t]) => `<button type="button" data-ofilter="${k}" aria-pressed="${state.orderFilter === k}">${t}</button>`).join("")}</div></div>
+    ${rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Order</th><th>Customer → Pro</th><th>When</th><th>Progress</th><th>Payment</th><th class="r">Amount</th></tr></thead><tbody>
+      ${rows.map((o) => { const st = stage(o); return `<tr class="click" data-order="${o.id}" tabindex="0">
+        <td><div class="strong">#${o.id} · ${esc(o.serviceTitle)}</div><div class="sub2">${pill(st.label, st.tone)}</div></td>
+        <td>${esc(o.customerName)}<div class="sub2">${esc(o.proName)}</div></td>
+        <td>${esc(when(o))}<div class="sub2">Updated ${ago(o.updatedAt)}</div></td>
+        <td class="track">${stepper(o, true)}<div class="sub2">${isStopped(o) ? (o.status === "REJECTED" ? "Declined" : "Cancelled") : stepOf(o) >= STEPS.length ? "All done" : "Next: " + esc(STEPS[stepOf(o)])}</div></td>
+        <td>${payPills(o) || `<span class="sub2">Nothing paid yet</span>`}</td>
+        <td class="r strong num">${rupees(o.total)}</td></tr>`; }).join("")}
+      </tbody></table></div>` : empty("No orders match", q ? "Try a different search." : "Pick another filter above.")}
+  </section>`;
 }
 
+// ---------------------------------------------------------------- order drawer
+
+function openOrder(id) {
+  const o = (state.live?.orders || []).find((x) => x.id === Number(id));
+  if (!o) return;
+  state.open = o.id;
+  const at = stepOf(o), stop = isStopped(o), st = stage(o);
+  const evs = state.events.filter((e) => e.bookingId === o.id).sort((a, b) => a.at - b.at);
+  const hint = ["", "The pro has to accept", "The pro starts the job on the day", "The pro marks it done", "Customer pays in the app or in cash", "Customer rates the pro"];
+  const vsteps = STEPS.map((s, i) => `<li class="${i < at ? "done" : i === at ? "now" : ""}">${i === at && stop ? (o.status === "REJECTED" ? "Declined by the pro" : "Cancelled") : esc(s)}${i === at && !stop ? `<small>${hint[i] || ""}</small>` : ""}</li>`).join("");
+  const d = $("drawer");
+  d.innerHTML = `<div class="dh"><div><h2>#${o.id} · ${esc(o.serviceTitle)}</h2><p>${pill(st.label, st.tone)}</p></div>
+      <button class="ghost-btn small x" type="button" data-close aria-label="Close">${ICON.close.replace("<svg", '<svg width="14" height="14"')}</button></div>
+    <section><h3>Progress</h3><ol class="vsteps${stop ? " stopped" : ""}">${vsteps}</ol></section>
+    <section><h3>Details</h3><dl class="dl">
+      <dt>Customer</dt><dd>${esc(o.customerName)}</dd><dt>Pro</dt><dd>${esc(o.proName)}</dd>
+      <dt>When</dt><dd>${esc(when(o))}</dd><dt>Booked</dt><dd>${esc(dt(o.createdAt))}</dd>
+      <dt>Last change</dt><dd>${esc(o.lastEvent || stage(o).label)} · ${ago(o.updatedAt)}</dd></dl></section>
+    <section><h3>Money</h3><dl class="dl">
+      <dt>Order total</dt><dd class="num">${rupees(o.total)}</dd><dt>Paid in app</dt><dd class="num">${rupees(o.paidAmount)}</dd>
+      <dt>Customer</dt><dd>${o.jobPaid ? "Paid in the app" : o.cashStatus === "CONFIRMED" ? "Paid in cash, both confirmed" : o.cashStatus === "CLAIMED" ? "Pro says cash received; customer hasn't confirmed" : o.cashStatus === "DISPUTED" ? "Cash payment disputed" : "Not paid yet"}</dd>
+      <dt>Platform fee</dt><dd>${{ NOT_REQUIRED: "No fee", WAIVED: "Free (offer)", PENDING: "Pending", PAID: "Paid", REFUNDED: "Refunded" }[o.feeStatus] || esc(o.feeStatus)}</dd>
+      <dt>Review</dt><dd>${o.reviewed ? (o.rating ? o.rating + "★" : "Submitted") : "Not yet"}</dd></dl></section>
+    <section><h3>Timeline</h3>${evs.length ? `<ul class="feed">${evs.map(feedItem).join("")}</ul>` : `<p class="sub2">Events from before this page opened aren't kept here; new ones appear as they happen.</p>`}</section>`;
+  d.classList.add("open"); d.setAttribute("aria-hidden", "false"); $("scrim").hidden = false; d.focus();
+}
+function closeDrawer() {
+  state.open = null;
+  $("drawer").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); $("scrim").hidden = true;
+}
+$("scrim").addEventListener("click", closeDrawer);
+$("drawer").addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeDrawer(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+
+// ---------------------------------------------------------------- payments and wallets
+
+const PURPOSE = { BOOKING_FEE: "Booking fee", WALLET_TOPUP: "Pro wallet top-up", JOB_PAYMENT: "Job payment", CUSTOMER_TOPUP: "Customer wallet top-up", BUNDLE: "Bill payment" };
 function renderPayments() {
   const l = state.live;
-  if (!l) return `<p class="empty">Loading…</p>`;
-  const list = (l.payments || []).map((p) => {
-    const cls = p.status === "PAID" ? "good" : p.status === "FAILED" || p.status === "EXPIRED" ? "bad" : p.status === "REFUNDED" ? "warn" : "";
-    return `<div class="card-a"><div class="row"><span class="title">${PURPOSE[p.purpose] || esc(p.purpose)}</span><span class="amount">${rupees(p.amount)}</span></div>
-      <div class="meta">${esc(p.userName)}${p.bookingId ? " · order #" + p.bookingId : ""} · ${time(p.updatedAt)}</div>
-      <div class="actions"><span class="pill ${cls}">${esc(p.status.toLowerCase())}</span><span class="pill">${esc(String(p.mode).toLowerCase())}</span></div></div>`;
-  }).join("");
-  return list ? `<div class="list">${list}</div>` : `<p class="empty">No payments yet.</p>`;
+  if (!l) return loading();
+  const all = l.payments || [];
+  const sum = (f) => all.filter(f).reduce((a, p) => a + (p.amount || 0), 0);
+  const F = [["all", "All", () => true], ["PAID", "Paid", (p) => p.status === "PAID"], ["CREATED", "Started", (p) => p.status === "CREATED"], ["FAILED", "Failed", (p) => p.status === "FAILED" || p.status === "EXPIRED"], ["REFUNDED", "Refunded", (p) => p.status === "REFUNDED"]];
+  const f = F.find(([k]) => k === state.payFilter)?.[2] || (() => true);
+  const rows = all.filter(f).sort((a, b) => b.updatedAt - a.updatedAt);
+  const tone = (s) => s === "PAID" ? "good" : s === "FAILED" || s === "EXPIRED" ? "bad" : s === "REFUNDED" ? "violet" : "warn";
+  const label = (s) => ({ PAID: "Paid", CREATED: "Started, not paid", FAILED: "Failed", EXPIRED: "Expired", REFUNDED: "Refunded" }[s] || s);
+  return `<div class="sums">
+      ${kpi("money", "Paid", rupees(sum((p) => p.status === "PAID")), `${all.filter((p) => p.status === "PAID").length} payments`)}
+      ${kpi("payments", "Started, not finished", rupees(sum((p) => p.status === "CREATED")), "Customer opened checkout but hasn't paid")}
+      ${kpi("close", "Failed or refunded", rupees(sum((p) => ["FAILED", "EXPIRED", "REFUNDED"].includes(p.status))), `${all.filter((p) => ["FAILED", "EXPIRED", "REFUNDED"].includes(p.status)).length} payments`)}
+    </div>
+    <section class="panel"><div class="toolbar"><div class="seg" role="group">${F.map(([k, t]) => `<button type="button" data-pfilter="${k}" aria-pressed="${state.payFilter === k}">${t}</button>`).join("")}</div></div>
+    ${rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>What</th><th>Who</th><th>Order</th><th>Status</th><th>When</th><th class="r">Amount</th></tr></thead><tbody>
+      ${rows.map((p) => `<tr${p.bookingId ? ` class="click" data-order="${p.bookingId}" tabindex="0"` : ""}>
+        <td class="strong">${esc(PURPOSE[p.purpose] || p.purpose)}<div class="sub2">${esc(String(p.mode || "").toLowerCase())}</div></td>
+        <td>${esc(p.userName)}</td><td>${p.bookingId ? "#" + p.bookingId : `<span class="sub2">—</span>`}</td>
+        <td>${pill(label(p.status), tone(p.status))}</td><td>${esc(dt(p.updatedAt))}<div class="sub2">${ago(p.updatedAt)}</div></td>
+        <td class="r strong num">${rupees(p.amount)}</td></tr>`).join("")}
+    </tbody></table></div>` : empty("No payments here", "Payments appear when customers pay through FixMate.")}</section>`;
 }
-
 function renderWallets() {
   const l = state.live;
-  if (!l) return `<p class="empty">Loading…</p>`;
-  const list = (l.wallet || []).map((w) => `<div class="card-a"><div class="row">
-      <span class="title">${esc(w.label)}</span><span class="amount ${w.amount < 0 ? "minus" : "plus"}">${w.amount < 0 ? "−" : "+"}${rupees(Math.abs(w.amount))}</span></div>
-      <div class="meta">${esc(w.ownerName)} · ${w.wallet === "pro" ? "Pro wallet" : "Customer wallet"}${w.bookingId ? " · order #" + w.bookingId : ""} · ${time(w.createdAt)}</div>
-      ${w.note ? `<div class="meta">${esc(w.note)}</div>` : ""}</div>`).join("");
-  return list ? `<div class="list">${list}</div>` : `<p class="empty">No wallet movements yet.</p>`;
+  if (!l) return loading();
+  const all = l.wallet || [];
+  const F = [["all", "All", () => true], ["customer", "Customer wallets", (w) => w.wallet === "customer"], ["pro", "Pro wallets", (w) => w.wallet === "pro"], ["in", "Money in", (w) => w.amount > 0], ["out", "Money out", (w) => w.amount < 0]];
+  const f = F.find(([k]) => k === state.walletFilter)?.[2] || (() => true);
+  const rows = all.filter(f).sort((a, b) => b.createdAt - a.createdAt);
+  const inn = all.filter((w) => w.amount > 0).reduce((a, w) => a + w.amount, 0), out = all.filter((w) => w.amount < 0).reduce((a, w) => a - w.amount, 0);
+  return `<div class="sums">
+      ${kpi("wallets", "Money in", rupees(inn), "Top-ups, earnings and refunds")}
+      ${kpi("money", "Money out", rupees(out), "Fees, payments and withdrawals")}
+      ${kpi("orders", "Movements", all.length, `${all.filter((w) => w.wallet === "customer").length} customer · ${all.filter((w) => w.wallet === "pro").length} pro`)}
+    </div>
+    <section class="panel"><div class="toolbar"><div class="seg" role="group">${F.map(([k, t]) => `<button type="button" data-wfilter="${k}" aria-pressed="${state.walletFilter === k}">${t}</button>`).join("")}</div></div>
+    ${rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Movement</th><th>Whose wallet</th><th>Order</th><th>When</th><th class="r">Amount</th></tr></thead><tbody>
+      ${rows.map((w) => `<tr${w.bookingId ? ` class="click" data-order="${w.bookingId}" tabindex="0"` : ""}>
+        <td class="strong">${esc(w.label)}${w.note ? `<div class="sub2">${esc(w.note)}</div>` : ""}</td>
+        <td>${esc(w.ownerName)}<div class="sub2">${w.wallet === "pro" ? "Pro wallet" : "Customer wallet"}</div></td>
+        <td>${w.bookingId ? "#" + w.bookingId : `<span class="sub2">—</span>`}</td>
+        <td>${esc(dt(w.createdAt))}<div class="sub2">${ago(w.createdAt)}</div></td>
+        <td class="r num ${w.amount < 0 ? "out" : "in"}">${w.amount < 0 ? "−" : "+"}${rupees(Math.abs(w.amount))}</td></tr>`).join("")}
+    </tbody></table></div>` : empty("No wallet movements here", "Top-ups, earnings and withdrawals appear as they happen.")}</section>`;
 }
 
+// ---------------------------------------------------------------- verifications
+
+function media(u) {
+  if (!u) return null;
+  if (u.startsWith("/")) return cfg.apiBaseUrl.replace(/\/+$/, "") + u;
+  return /^https:\/\//.test(u) ? u : null;
+}
 function renderVerifications() {
   const v = state.verifications;
-  if (!v) return `<p class="empty">Loading…</p>`;
-  if (!v.length) return `<p class="empty">No identity checks are waiting.</p>`;
-  return `<div class="list">${v.map((x) => {
+  if (!v) return loading();
+  if (!v.length) return `<section class="panel">${empty("All caught up", "No identity checks are waiting for a decision.")}</section>`;
+  return `<div class="vgrid">${v.map((x) => {
     const photos = [["ID photo", x.idPhotoUrl], ["Aadhaar photo", x.photoUrl], ["Live selfie", x.selfieUrl], ["Profile photo", x.avatarUrl]]
-      .map(([c, u]) => [c, media(u)])
-      .filter(([, u]) => u)
+      .map(([c, u]) => [c, media(u)]).filter(([, u]) => u)
       .map(([c, u]) => `<figure><img src="${esc(u)}" alt="${c}" data-full="${esc(u)}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join("");
     const checks = [
-      x.method === "ID_PHOTO" ? `<span class="pill">ID photo${x.idType ? ": " + esc(x.idType) : ""}</span>` : `<span class="pill">Aadhaar file</span>`,
-      x.nameMatches ? `<span class="pill good">Name matches</span>` : `<span class="pill warn">Name differs</span>`,
-      x.method !== "ID_PHOTO" ? (x.signatureValid ? `<span class="pill good">Signature valid</span>` : `<span class="pill bad">Signature not valid</span>`) : "",
-      x.mobileMatches === true ? `<span class="pill good">Phone matches</span>` : x.mobileMatches === false ? `<span class="pill warn">Phone differs</span>` : "",
-      x.faceSimilarity != null ? `<span class="pill ${x.faceSimilarity >= 95 ? "good" : x.faceSimilarity < 70 ? "bad" : "warn"}">Face match ${Math.round(x.faceSimilarity)}%</span>` : "",
-      x.livenessConfidence != null ? `<span class="pill ${x.livenessConfidence >= 90 ? "good" : x.livenessConfidence < 50 ? "bad" : "warn"}">Live check ${Math.round(x.livenessConfidence)}%</span>` : "",
+      x.method === "ID_PHOTO" ? pill("ID photo" + (x.idType ? ": " + x.idType : ""), "plain") : pill("Aadhaar file", "plain"),
+      x.nameMatches ? pill("Name matches", "good") : pill("Name differs", "warn"),
+      x.method !== "ID_PHOTO" ? (x.signatureValid ? pill("Signature valid", "good") : pill("Signature not valid", "bad")) : "",
+      x.mobileMatches === true ? pill("Phone matches", "good") : x.mobileMatches === false ? pill("Phone differs", "warn") : "",
+      x.faceSimilarity != null ? pill(`Face match ${Math.round(x.faceSimilarity)}%`, x.faceSimilarity >= 95 ? "good" : x.faceSimilarity < 70 ? "bad" : "warn") : "",
+      x.livenessConfidence != null ? pill(`Live check ${Math.round(x.livenessConfidence)}%`, x.livenessConfidence >= 90 ? "good" : x.livenessConfidence < 50 ? "bad" : "warn") : "",
     ].join("");
-    return `<div class="card-a"><div class="row"><span class="title">${esc(x.accountName)}</span>
-        <span class="meta">${x.subject === "CUSTOMER" ? "Customer" : "Pro"} · ${time(x.createdAt)}</span></div>
-      <div class="meta">Name on the ID: ${esc(x.verifiedName)}${x.birthYear ? " · born " + x.birthYear : ""}${x.refLast4 ? " · ends " + esc(x.refLast4) : ""}</div>
-      <div class="photos">${photos || `<p class="empty">No photos came with this check.</p>`}</div>
-      <div class="actions">${checks}</div>
-      ${x.autoSummary ? `<div class="meta">${esc(x.autoSummary)}</div>` : ""}
-      <div class="actions"><button class="btn-a small" data-approve="${x.id}">Approve</button><button class="btn-a ghost small" data-reject="${x.id}">Reject</button></div></div>`;
+    return `<article class="panel vcard"><div class="panel-head"><h2>${esc(x.accountName)}</h2><span class="hint">${x.subject === "CUSTOMER" ? "Customer" : "Pro"} · ${ago(x.createdAt)}</span></div>
+      <div class="panel-body"><dl class="dl"><dt>Name on ID</dt><dd>${esc(x.verifiedName)}</dd>${x.birthYear ? `<dt>Born</dt><dd>${x.birthYear}</dd>` : ""}${x.refLast4 ? `<dt>ID ends</dt><dd>${esc(x.refLast4)}</dd>` : ""}</dl>
+        <div class="photos">${photos || `<span class="sub2">No photos came with this check.</span>`}</div>
+        <div class="checks">${checks}</div>${x.autoSummary ? `<div class="sub2">${esc(x.autoSummary)}</div>` : ""}</div>
+      <div class="actions"><button class="btn" type="button" data-approve="${x.id}">Approve</button><button class="btn danger" type="button" data-reject="${x.id}">Reject</button></div></article>`;
   }).join("")}</div>`;
 }
 
+// ---------------------------------------------------------------- admins
+
 function renderAdmins() {
   const a = state.admins;
-  if (!a) return `<p class="empty">Loading…</p>`;
-  return `<div class="list">${a.map((x) => {
-    const toggle = me.isSuperAdmin && !x.isSuperAdmin
-      ? `<label class="switch"><input type="checkbox" data-live="${esc(x.email)}" ${x.canLiveTrack ? "checked" : ""}> Live tracking</label>`
-      : `<span class="pill ${x.canLiveTrack || x.isSuperAdmin ? "good" : ""}">${x.isSuperAdmin ? "Super admin, sees everything" : x.canLiveTrack ? "Can see live tracking" : "No live tracking"}</span>`;
-    return `<div class="card-a"><div class="row"><span class="title">${esc(x.fullName || x.email)}</span>
-        <span class="meta">${esc(x.email)}${x.active ? "" : " · hasn't signed in yet"}</span></div>
-      <div class="actions">${toggle}</div></div>`;
-  }).join("")}</div>${me.isSuperAdmin ? "" : `<p class="empty">Only the super admin can change live-tracking access.</p>`}`;
+  if (!a) return loading();
+  return `<section class="panel"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Admin</th><th>Status</th><th>Live tracking</th></tr></thead><tbody>
+    ${a.map((x) => `<tr><td class="strong">${esc(x.fullName || x.email)}<div class="sub2">${esc(x.email)}</div></td>
+      <td>${x.isSuperAdmin ? pill("Super admin", "violet") : x.active ? pill("Active", "good") : pill("Hasn't signed in yet", "plain")}</td>
+      <td>${me.isSuperAdmin && !x.isSuperAdmin
+        ? `<label class="switch"><input type="checkbox" data-live="${esc(x.email)}" ${x.canLiveTrack ? "checked" : ""}><span class="track"></span>${x.canLiveTrack ? "Can see" : "Can't see"}</label>`
+        : x.isSuperAdmin ? `<span class="sub2">Always</span>` : pill(x.canLiveTrack ? "Can see" : "Can't see", x.canLiveTrack ? "good" : "plain")}</td></tr>`).join("")}
+    </tbody></table></div></section>
+    <p class="sub2">${me.isSuperAdmin ? "Turning live tracking off takes effect on that admin's next refresh. Add or remove admins in the app: Account → Admin → Manage admins." : "Only the super admin can change who sees live tracking."}</p>`;
 }
+
+// ---------------------------------------------------------------- shared bits
+
+const empty = (title, text) => `<div class="empty"><b>${esc(title)}</b>${esc(text)}</div>`;
+const loading = () => `<section class="panel">${empty("Loading…", "Fetching the latest from the server.")}</section>`;
 
 function render() {
-  view.innerHTML = ({ live: renderLive, orders: renderOrders, payments: renderPayments, wallets: renderWallets, verifications: renderVerifications, admins: renderAdmins }[tab])();
+  renderHeader();
+  const scroll = view.querySelector(".feed")?.scrollTop;
+  const focusQ = document.activeElement?.id === "oq" ? document.activeElement.selectionStart : null;
+  view.innerHTML = ({ overview: renderOverview, orders: renderOrders, payments: renderPayments, wallets: renderWallets, verifications: renderVerifications, admins: renderAdmins }[page])();
+  if (scroll) { const f = view.querySelector(".feed"); if (f) f.scrollTop = scroll; }
+  if (focusQ != null) { const q = $("oq"); q.focus(); q.setSelectionRange(focusQ, focusQ); }
 }
 
-// ---------- actions
+// ---------------------------------------------------------------- interactions
 
 view.addEventListener("click", async (e) => {
-  const chip = e.target.closest("button[data-kind]");
-  if (chip) { state.kind = chip.dataset.kind; render(); return; }
-  const img = e.target.closest("img[data-full]");
+  const t = e.target;
+  const kind = t.closest("[data-kind]"); if (kind) { state.feedKind = kind.dataset.kind; render(); return; }
+  const of = t.closest("[data-ofilter]"); if (of) { state.orderFilter = of.dataset.ofilter; render(); return; }
+  const pf = t.closest("[data-pfilter]"); if (pf) { state.payFilter = pf.dataset.pfilter; render(); return; }
+  const wf = t.closest("[data-wfilter]"); if (wf) { state.walletFilter = wf.dataset.wfilter; render(); return; }
+  const g = t.closest("[data-goto-orders]"); if (g) { go("orders", { orderFilter: g.dataset.gotoOrders }); return; }
+  const ord = t.closest("[data-order]") || t.closest("[data-booking]");
+  if (ord) { openOrder(ord.dataset.order || ord.dataset.booking); return; }
+  const img = t.closest("img[data-full]");
   if (img) {
-    const v = document.createElement("div");
-    v.className = "viewer";
-    const big = document.createElement("img");
-    big.src = img.dataset.full; big.alt = img.alt;
-    v.appendChild(big);
-    v.addEventListener("click", () => v.remove());
-    document.body.appendChild(v);
+    const v = document.createElement("div"); v.className = "viewer";
+    const big = document.createElement("img"); big.src = img.dataset.full; big.alt = img.alt;
+    v.appendChild(big); v.addEventListener("click", () => v.remove()); document.body.appendChild(v);
     return;
   }
-  const ap = e.target.closest("[data-approve]"), rj = e.target.closest("[data-reject]");
+  const ap = t.closest("[data-approve]"), rj = t.closest("[data-reject]");
   if (ap || rj) {
     const id = (ap || rj).dataset.approve || (ap || rj).dataset.reject;
     let note = null;
     if (rj) { note = prompt("Why is it rejected? The person will see this."); if (note === null) return; }
     (ap || rj).disabled = true;
-    try { await api(`/admin/verifications/${id}`, { method: "PUT", body: { approve: !!ap, note } }); await loadVerifications(); }
+    try { await api(`/admin/verifications/${id}`, { method: "PUT", body: { approve: !!ap, note } }); await loadVerifications(); render(); }
     catch (err) { fail(err); (ap || rj).disabled = false; }
   }
 });
+view.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  const ord = e.target.closest("[data-order]"); if (ord) openOrder(ord.dataset.order);
+});
+view.addEventListener("input", (e) => { if (e.target.id === "oq") { state.orderQuery = e.target.value; render(); } });
 view.addEventListener("change", async (e) => {
   const box = e.target.closest("input[data-live]");
   if (!box) return;
   box.disabled = true;
-  try {
-    state.admins = await api("/admin/admins/live-tracking", { method: "POST", body: { email: box.dataset.live, allowed: box.checked } });
-    render();
-  } catch (err) { box.checked = !box.checked; box.disabled = false; fail(err); }
+  try { state.admins = await api("/admin/admins/live-tracking", { method: "POST", body: { email: box.dataset.live, allowed: box.checked } }); render(); }
+  catch (err) { box.checked = !box.checked; box.disabled = false; fail(err); }
 });
 
-// ---------- loading
+// ---------------------------------------------------------------- loading
 
 async function loadLive() {
   try {
     const l = await api("/admin/live" + (state.since ? "?since=" + state.since : ""));
-    const seen = new Set(state.events.map((e) => e.kind + e.at + e.title));
-    state.events = [...(l.events || []).filter((e) => !seen.has(e.kind + e.at + e.title)), ...state.events]
-      .sort((a, b) => b.at - a.at).slice(0, 300);
-    state.live = l; state.since = l.now; state.updated = l.now;
+    const first = state.since == null;
+    state.fresh = new Set();
+    for (const e of l.events || []) {
+      const k = evKey(e);
+      if (state.seen.has(k)) continue;
+      state.seen.add(k); state.events.push(e);
+      if (!first) state.fresh.add(k);
+    }
+    state.events.sort((a, b) => b.at - a.at);
+    if (state.events.length > 500) state.events.length = 500;
+    state.live = l; state.since = l.now; state.updated = Date.now(); state.error = false;
   } catch (e) {
     if (e.status === 403) {
       show("Live tracking was turned off for you. Sign out and back in to refresh your access.");
       state.live = { summary: {}, orders: [], payments: [], wallet: [], events: [] };
+      state.paused = true;
       return;
     }
+    if (e.message !== "signed-out") { state.error = true; return; }
     throw e;
   }
 }
-async function loadVerifications() { state.verifications = await api("/admin/verifications"); renderTabs(); if (tab === "verifications") render(); }
+async function loadVerifications() { state.verifications = await api("/admin/verifications"); }
 async function loadAdmins() { state.admins = await api("/admin/admins"); }
 
+let busy = false;
 async function load() {
+  if (busy) return; busy = true;
   try {
-    if (["live", "orders", "payments", "wallets"].includes(tab)) await loadLive();
-    else if (tab === "verifications") await loadVerifications();
-    else if (tab === "admins") await loadAdmins();
-    renderTabs(); render();
+    if (["overview", "orders", "payments", "wallets"].includes(page)) { if (!state.paused) await loadLive(); }
+    else if (page === "verifications") await loadVerifications();
+    else if (page === "admins") await loadAdmins();
+    renderNav();
+    if (!document.querySelector(".viewer")) render();
+    if (state.open) openOrder(state.open);
   } catch (e) { fail(e); }
+  finally { busy = false; }
 }
 
-renderTabs(); render(); load();
-if (tab !== "verifications") loadVerifications().catch(() => {});
+renderNav(); render(); load();
+if (page !== "verifications") loadVerifications().then(renderNav).catch(() => {});
 setInterval(() => {
   if (document.hidden) return;
-  if (["live", "orders", "payments", "wallets"].includes(tab)) load();
+  if (["overview", "orders", "payments", "wallets"].includes(page) && !state.paused) load(); else renderHeader();
 }, 10_000);
+setInterval(renderHeader, 15_000);

@@ -7,23 +7,34 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; connect-src 'self' https:; img-src 'self' https: data:; style-src 'self'; font-src 'self'; frame-src https://*.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>FixMate admin</title>
-<meta name="theme-color" content="#f7f5f0">
+<meta name="theme-color" content="#0e1513">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=2">
-<link rel="stylesheet" href="/admin/admin.css?v=2">
+<link rel="stylesheet" href="/admin/console.css?v=1">
 </head>
-<body class="adm">
-<header class="bar"><div class="wrap">
-  <a class="brand" href="/admin/"><img src="/assets/icon.svg" alt="" width="30" height="30">FixMate</a>
-  <span class="tag" id="role">Admin</span><span class="tag env" id="env" hidden></span>
-  <div class="who"><span id="me"></span><button id="signout" class="btn-a ghost small" type="button">Sign out</button></div>
-</div></header>
-<main><div class="wrap">
-  <div id="msg" class="msg err" hidden></div>
-  <div class="tabs" id="tabs" role="tablist"></div>
-  <div id="view"></div>
-</div></main>
+<body class="console">
+<aside class="side" id="side">
+  <a class="brand" href="/admin/"><img src="/assets/icon.svg" alt="" width="28" height="28"><span>FixMate</span><em>Admin</em></a>
+  <nav id="nav" aria-label="Sections"></nav>
+  <div class="side-foot">
+    <span class="env" id="env" hidden></span>
+    <div class="me"><span class="avatar" id="avatar"></span><div><b id="me"></b><small id="role">Admin</small></div></div>
+    <button id="signout" class="ghost-btn" type="button">Sign out</button>
+  </div>
+</aside>
+<div class="main">
+  <header class="top">
+    <div><h1 id="title">Overview</h1><p id="subtitle" class="sub"></p></div>
+    <div class="top-right">
+      <span class="pulse" id="pulse"><i></i><span id="updated">Connecting…</span></span>
+      <button id="pause" class="ghost-btn small" type="button" aria-pressed="false">Pause</button>
+    </div>
+  </header>
+  <div id="msg" class="banner err" hidden></div>
+  <main id="view"></main>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" tabindex="-1"></aside>
 <script src="/admin/config.js?v=2"></script>
-<script type="module" src="/admin/dashboard.js?v=4"></script>
+<script type="module" src="/admin/dashboard.js?v=5"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 // The server checks every request (admin role, and live-tracking access for the Live tab), so this
 // page only shows what the signed-in admin is allowed to see. Tokens live in sessionStorage and are
 // gone when the tab is closed.
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
   getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut as fbSignOut, sendPasswordResetEmail,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
@@ -38,7 +38,11 @@ export function configProblem() {
 
 let auth = null;
 function fbAuth() {
-  if (!auth) auth = getAuth(initializeApp(cfg.firebase));
+  // One Firebase app per server (each has its own project), so switching Live/Staging never clashes.
+  if (!auth) {
+    const name = "fixmate-" + currentEnv();
+    auth = getAuth(getApps().find((a) => a.name === name) || initializeApp(cfg.firebase, name));
+  }
   return auth;
 }
 
@@ -62,7 +66,9 @@ async function exchange(user) {
   });
   // The FixMate session is all this page needs; drop the Firebase one straight away.
   await fbSignOut(fbAuth()).catch(() => {});
-  if (!res.ok) throw new Error(res.status === 403 ? "This page is for FixMate admins only." : await readError(res));
+  if (res.status === 403) throw new Error(`${user.email || "This account"} isn't a FixMate admin on this server. Sign in with the super admin email or an email the super admin added.`);
+  if (res.status === 404) throw new Error("This server doesn't have admin sign-in yet (it needs the latest server release). Pick Staging for now.");
+  if (!res.ok) throw new Error(await readError(res));
   const a = await res.json();
   if (a.user?.role !== "ADMIN") throw new Error("This page is for FixMate admins only.");
   saveSession({ accessToken: a.accessToken, refreshToken: a.refreshToken, user: a.user, env: currentEnv() });
@@ -102,9 +108,12 @@ function friendly(e) {
   if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) return "Wrong email or password.";
   if (c.includes("too-many-requests")) return "Too many tries. Wait a few minutes and try again.";
   if (c.includes("popup-closed") || c.includes("cancelled-popup")) return "Sign-in window was closed.";
-  if (c.includes("unauthorized-domain")) return "This domain isn't allowed in Firebase yet (Authentication > Settings > Authorized domains).";
+  if (c.includes("unauthorized-domain")) return "Google sign-in isn't switched on for fixmateworks.com on this server yet. Use email and password, or add fixmateworks.com in Firebase > Authentication > Settings > Authorized domains.";
+  if (c.includes("popup-blocked")) return "The browser blocked the Google window. Allow pop-ups for fixmateworks.com and try again.";
+  if (c.includes("operation-not-allowed")) return "This sign-in method is turned off in Firebase for this server.";
+  if (c.includes("account-exists-with-different-credential")) return "This email signs in with a password. Use email and password instead.";
   if (c.includes("network")) return "Couldn't reach Google. Check your connection.";
-  return "Sign-in didn't work. Please try again.";
+  return "Sign-in didn't work" + (c ? ` (${c.replace(/^auth\//, "")})` : "") + ". Please try again.";
 }
 
 let refreshing = null;

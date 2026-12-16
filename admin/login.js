@@ -1,6 +1,6 @@
 import {
-  configProblem, currentEnv, environments, pickEnv, sendPasswordReset, session, signInWithGoogle, signInWithPassword,
-} from "/admin/admin.js?v=3";
+  configProblem, currentEnv, environments, pickEnv, warmUp, sendPasswordReset, session, signInWithGoogle, signInWithPassword,
+} from "/admin/admin.js?v=4";
 
 const $ = (id) => document.getElementById(id);
 const msg = $("msg"), ok = $("ok");
@@ -24,6 +24,7 @@ function check() {
   if (problem) { show(problem); busy(true); } else busy(false);
 }
 check();
+warmUp();
 
 async function run(fn) {
   show(""); busy(true);

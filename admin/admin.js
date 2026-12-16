@@ -24,6 +24,7 @@ export function pickEnv(key) {
   if (!envs[key] || session()) return;
   localStorage.setItem(ENV_KEY, key);
   cfg = envs[key]; auth = null;
+  warmUp();
 }
 export let cfg = envs[currentEnv()] || {};
 
@@ -37,6 +38,15 @@ export function configProblem() {
 }
 
 let auth = null;
+/**
+ * Starts Firebase sign-in for the chosen server as soon as the page opens. Safari (and phones) only
+ * let a click open the Google window if Firebase is already loaded; starting it on the click itself
+ * makes the browser treat the window as an unwanted pop-up.
+ */
+export function warmUp() {
+  if (configProblem()) return Promise.resolve();
+  return fbAuth().authStateReady().catch(() => {});
+}
 function fbAuth() {
   // One Firebase app per server (each has its own project), so switching Live/Staging never clashes.
   if (!auth) {

@@ -1,6 +1,6 @@
 import {
   configProblem, currentEnv, environments, pickEnv, sendPasswordReset, session, signInWithGoogle, signInWithPassword,
-} from "/admin/admin.js?v=2";
+} from "/admin/admin.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const msg = $("msg"), ok = $("ok");

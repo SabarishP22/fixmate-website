@@ -1,4 +1,4 @@
-import { api, cfg, configProblem, currentEnv, environments, esc, session, signOut } from "/admin/admin.js?v=2";
+import { api, cfg, configProblem, currentEnv, environments, esc, session, signOut } from "/admin/admin.js?v=3";
 
 /** Photos on the server's own disk come back as paths; R2/S3 ones as full https links. */
 function media(u) {

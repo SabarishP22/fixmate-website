@@ -413,7 +413,7 @@ landing.append("services")
 
 # ---------------- 404, robots, sitemap ----------------
 page("404.html","Page not found · FixMate","This page doesn't exist.",'<section class="err"><div class="wrap"><span class="code">404</span><h1>This page has moved, or never existed.</h1><p>Check the address, or head back to the home page.</p><a class="btn primary" href="/">Back to FixMate <span class="arr">→</span></a></div></section>\n')
-open(os.path.join(D,"robots.txt"),"w").write("User-agent: *\nAllow: /\nSitemap: https://fixmateworks.com/sitemap.xml\n")
+open(os.path.join(D,"robots.txt"),"w").write("User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: https://fixmateworks.com/sitemap.xml\n")
 urls=["","privacy","terms","refunds","delete-account","contact"]+landing
 open(os.path.join(D,"sitemap.xml"),"w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"  <url><loc>https://fixmateworks.com/{u}</loc></url>\n" for u in urls)+"</urlset>\n")
 open(os.path.join(D,"README.md"),"w").write("""# FixMate website

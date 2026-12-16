@@ -159,12 +159,15 @@ function renderVerifications() {
       x.nameMatches ? `<span class="pill good">Name matches</span>` : `<span class="pill warn">Name differs</span>`,
       x.method !== "ID_PHOTO" ? (x.signatureValid ? `<span class="pill good">Signature valid</span>` : `<span class="pill bad">Signature not valid</span>`) : "",
       x.mobileMatches === true ? `<span class="pill good">Phone matches</span>` : x.mobileMatches === false ? `<span class="pill warn">Phone differs</span>` : "",
+      x.faceSimilarity != null ? `<span class="pill ${x.faceSimilarity >= 95 ? "good" : x.faceSimilarity < 70 ? "bad" : "warn"}">Face match ${Math.round(x.faceSimilarity)}%</span>` : "",
+      x.livenessConfidence != null ? `<span class="pill ${x.livenessConfidence >= 90 ? "good" : x.livenessConfidence < 50 ? "bad" : "warn"}">Live check ${Math.round(x.livenessConfidence)}%</span>` : "",
     ].join("");
     return `<div class="card-a"><div class="row"><span class="title">${esc(x.accountName)}</span>
         <span class="meta">${x.subject === "CUSTOMER" ? "Customer" : "Pro"} · ${time(x.createdAt)}</span></div>
       <div class="meta">Name on the ID: ${esc(x.verifiedName)}${x.birthYear ? " · born " + x.birthYear : ""}${x.refLast4 ? " · ends " + esc(x.refLast4) : ""}</div>
       <div class="photos">${photos || `<p class="empty">No photos came with this check.</p>`}</div>
       <div class="actions">${checks}</div>
+      ${x.autoSummary ? `<div class="meta">${esc(x.autoSummary)}</div>` : ""}
       <div class="actions"><button class="btn-a small" data-approve="${x.id}">Approve</button><button class="btn-a ghost small" data-reject="${x.id}">Reject</button></div></div>`;
   }).join("")}</div>`;
 }

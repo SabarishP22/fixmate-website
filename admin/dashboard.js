@@ -1,4 +1,4 @@
-import { api, cfg, configProblem, esc, session, signOut } from "/admin/admin.js?v=1";
+import { api, cfg, configProblem, currentEnv, environments, esc, session, signOut } from "/admin/admin.js?v=2";
 
 /** Photos on the server's own disk come back as paths; R2/S3 ones as full https links. */
 function media(u) {
@@ -14,6 +14,11 @@ const me = s0?.user || {};
 const canLive = !!(me.isSuperAdmin || me.canLiveTrack);
 document.getElementById("me").textContent = me.fullName || me.email || "";
 document.getElementById("role").textContent = me.isSuperAdmin ? "Super admin" : "Admin";
+if (currentEnv() !== "production") {
+  const envTag = document.getElementById("env");
+  envTag.textContent = environments().find((e) => e.key === currentEnv())?.label || currentEnv();
+  envTag.hidden = false;
+}
 document.getElementById("signout").addEventListener("click", async () => { await signOut(); location.replace("/admin/login/"); });
 
 const msgEl = document.getElementById("msg");
@@ -28,7 +33,8 @@ const TABS = [
 let tab = (location.hash || "").slice(1);
 if (!TABS.some(([k]) => k === tab)) tab = TABS[0][0];
 
-const state = { live: null, events: [], since: null, verifications: null, admins: null, updated: null };
+const state = { live: null, events: [], since: null, verifications: null, admins: null, updated: null, kind: "all" };
+const KINDS = [["all", "Everything"], ["booking", "Bookings"], ["payment", "Payments"], ["wallet", "Wallets"], ["review", "Reviews"], ["signup", "Sign-ups"]];
 
 function fail(e) {
   if (e.message === "signed-out") { location.replace("/admin/login/"); return; }
@@ -97,11 +103,15 @@ function renderLive() {
     ["Completed today", s.completedToday], ["Cancelled today", s.cancelledToday], ["Paid today", rupees(s.paidToday)],
     ["Top-ups today", rupees(s.topUpsToday)], ["New users today", s.newUsersToday], ["Done but unpaid", s.unpaidCompleted],
   ].map(([k, v]) => `<div class="stat"><b>${v ?? 0}</b><span>${k}</span></div>`).join("");
-  const feed = state.events.length ? state.events.slice(0, 100).map((e) => `<div class="card-a"><div class="row">
-      <span class="title">${esc(e.title)}</span><span class="meta" style="margin-left:auto">${time(e.at)}</span></div>
-      ${e.detail ? `<div class="meta">${esc(e.detail)}</div>` : ""}</div>`).join("") : `<p class="empty">Nothing has happened yet today.</p>`;
+  const label = Object.fromEntries(KINDS);
+  const events = state.events.filter((e) => state.kind === "all" || e.kind === state.kind);
+  const feed = events.length ? events.slice(0, 100).map((e) => `<div class="card-a"><div class="row">
+      <span class="kind">${esc(label[e.kind] || e.kind)}</span>
+      <span class="title">${esc(e.title)}</span><span class="meta end">${time(e.at)}</span></div>
+      ${e.detail ? `<div class="meta">${esc(e.detail)}</div>` : ""}</div>`).join("") : `<p class="empty">Nothing here yet today.</p>`;
+  const chips = KINDS.map(([k, t]) => `<button type="button" data-kind="${k}" aria-pressed="${state.kind === k}">${t}</button>`).join("");
   return `<p class="updated">Updated ${time(state.updated)} · refreshes every 10 seconds</p>
-    <div class="grid">${stats}</div><div class="section"><h2>What just happened</h2><div class="list">${feed}</div></div>`;
+    <div class="grid">${stats}</div><div class="section"><h2>What just happened</h2><div class="chips">${chips}</div><div class="list">${feed}</div></div>`;
 }
 
 function renderOrders() {
@@ -139,7 +149,7 @@ function renderWallets() {
   const l = state.live;
   if (!l) return `<p class="empty">Loading…</p>`;
   const list = (l.wallet || []).map((w) => `<div class="card-a"><div class="row">
-      <span class="title">${esc(w.label)}</span><span class="amount" style="color:${w.amount < 0 ? "#8c1d18" : "var(--brand)"}">${w.amount < 0 ? "−" : "+"}${rupees(Math.abs(w.amount))}</span></div>
+      <span class="title">${esc(w.label)}</span><span class="amount ${w.amount < 0 ? "minus" : "plus"}">${w.amount < 0 ? "−" : "+"}${rupees(Math.abs(w.amount))}</span></div>
       <div class="meta">${esc(w.ownerName)} · ${w.wallet === "pro" ? "Pro wallet" : "Customer wallet"}${w.bookingId ? " · order #" + w.bookingId : ""} · ${time(w.createdAt)}</div>
       ${w.note ? `<div class="meta">${esc(w.note)}</div>` : ""}</div>`).join("");
   return list ? `<div class="list">${list}</div>` : `<p class="empty">No wallet movements yet.</p>`;
@@ -192,6 +202,8 @@ function render() {
 // ---------- actions
 
 view.addEventListener("click", async (e) => {
+  const chip = e.target.closest("button[data-kind]");
+  if (chip) { state.kind = chip.dataset.kind; render(); return; }
   const img = e.target.closest("img[data-full]");
   if (img) {
     const v = document.createElement("div");

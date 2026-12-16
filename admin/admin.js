@@ -4,11 +4,28 @@
 // gone when the tab is closed.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
-  getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut as fbSignOut,
+  getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut as fbSignOut, sendPasswordResetEmail,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
-export const cfg = window.FIXMATE_ADMIN_CONFIG || {};
+const all = window.FIXMATE_ADMIN_CONFIG || {};
 const KEY = "fixmate-admin-session";
+const ENV_KEY = "fixmate-admin-env";
+const envs = all.environments || {};
+
+/** Which server this tab talks to: the signed-in session's, else the one picked on the sign-in page. */
+export function currentEnv() {
+  const fromSession = session()?.env;
+  if (fromSession && envs[fromSession]) return fromSession;
+  const picked = localStorage.getItem(ENV_KEY);
+  return picked && envs[picked] ? picked : (all.defaultEnv && envs[all.defaultEnv] ? all.defaultEnv : Object.keys(envs)[0]);
+}
+export function environments() { return Object.entries(envs).map(([key, e]) => ({ key, label: e.label || key })); }
+export function pickEnv(key) {
+  if (!envs[key] || session()) return;
+  localStorage.setItem(ENV_KEY, key);
+  cfg = envs[key]; auth = null;
+}
+export let cfg = envs[currentEnv()] || {};
 
 export function configProblem() {
   if (!cfg.apiBaseUrl) return "The admin website isn't set up yet: apiBaseUrl is empty in /admin/config.js.";
@@ -48,7 +65,7 @@ async function exchange(user) {
   if (!res.ok) throw new Error(res.status === 403 ? "This page is for FixMate admins only." : await readError(res));
   const a = await res.json();
   if (a.user?.role !== "ADMIN") throw new Error("This page is for FixMate admins only.");
-  saveSession({ accessToken: a.accessToken, refreshToken: a.refreshToken, user: a.user });
+  saveSession({ accessToken: a.accessToken, refreshToken: a.refreshToken, user: a.user, env: currentEnv() });
   return a.user;
 }
 
@@ -62,6 +79,22 @@ export async function signInWithGoogle() {
   provider.setCustomParameters({ prompt: "select_account" });
   const cred = await signInWithPopup(fbAuth(), provider).catch((e) => { throw new Error(friendly(e)); });
   return exchange(cred.user);
+}
+
+/**
+ * Sends Firebase's password reset email. It also works for an admin who has only used Google so far:
+ * the link lets them set a password for email sign-in. Always answers the same way, so the page never
+ * tells anyone which emails have an account.
+ */
+export async function sendPasswordReset(email) {
+  try { await sendPasswordResetEmail(fbAuth(), email); }
+  catch (e) {
+    const c = (e && e.code) || "";
+    if (c.includes("invalid-email")) throw new Error("That email doesn't look right.");
+    if (c.includes("too-many-requests")) throw new Error("Too many tries. Wait a few minutes and try again.");
+    if (c.includes("network")) throw new Error("Couldn't reach Google. Check your connection.");
+    if (!c.includes("user-not-found")) throw new Error("Couldn't send the email. Please try again.");
+  }
 }
 
 function friendly(e) {
@@ -83,7 +116,7 @@ async function refresh() {
   }).then(async (res) => {
     if (!res.ok) { clearSession(); throw new Error("signed-out"); }
     const a = await res.json();
-    saveSession({ accessToken: a.accessToken, refreshToken: a.refreshToken, user: a.user });
+    saveSession({ ...s, accessToken: a.accessToken, refreshToken: a.refreshToken, user: a.user });
   }).finally(() => { refreshing = null; });
   return refreshing;
 }

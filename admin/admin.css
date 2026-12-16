@@ -53,3 +53,17 @@
 .viewer{position:fixed;inset:0;background:rgba(10,14,13,.92);display:flex;align-items:center;justify-content:center;z-index:20;cursor:zoom-out}
 .viewer img{max-width:94vw;max-height:90vh;border-radius:8px}
 @media(max-width:600px){.login-card{margin-top:4vh;padding:24px}.adm header.bar .who span{display:none}}
+.field select{font:400 16px/1.4 var(--text);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.forgot{text-align:center;margin-top:14px}
+.linkish{appearance:none;border:0;background:none;color:var(--brand);font:600 14px/1 var(--text);cursor:pointer;padding:4px}
+.linkish:hover{text-decoration:underline}
+.adm .tag.env{color:#8a4f0f;background:#fdf0dc}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chips button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink-2);font:600 13px/1 var(--text);padding:7px 11px;border-radius:999px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--brand-wash);border-color:var(--brand);color:var(--brand-ink)}
+.card-a .kind{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.adm [hidden]{display:none!important}
+.btn-a.wide{width:100%}
+.card-a .end{margin-left:auto}
+.card-a .amount.minus{color:#8c1d18}
+.card-a .amount.plus{color:var(--brand)}

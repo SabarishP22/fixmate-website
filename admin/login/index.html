@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#f7f5f0">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css?v=2">
-<link rel="stylesheet" href="/admin/admin.css?v=1">
+<link rel="stylesheet" href="/admin/admin.css?v=2">
 </head>
 <body class="adm">
 <header class="bar"><div class="wrap">
@@ -22,16 +22,26 @@
     <h1>Admin sign in</h1>
     <p class="sub">For the FixMate super admin and admins only.</p>
     <div id="msg" class="msg err" hidden></div>
-    <button id="google" class="btn-a" type="button" style="width:100%">Sign in with Google</button>
+    <div id="ok" class="msg ok" hidden></div>
+    <label class="field" id="envfield" hidden>Server<select id="env"></select></label>
+    <button id="google" class="btn-a wide" type="button">Sign in with Google</button>
     <div class="or">or with email</div>
     <form id="form" novalidate>
       <label class="field">Email<input id="email" type="email" autocomplete="username" required></label>
       <label class="field">Password<input id="password" type="password" autocomplete="current-password" required></label>
-      <button id="submit" class="btn-a ghost" type="submit" style="width:100%">Sign in</button>
+      <button id="submit" class="btn-a ghost wide" type="submit">Sign in</button>
+    </form>
+    <p class="forgot"><button id="forgot" class="linkish" type="button">Forgot password?</button></p>
+    <form id="resetform" novalidate hidden>
+      <p class="sub">Enter your admin email. We'll send a link to set a new password. If you've only used Google
+        so far, the same link lets you add a password for email sign-in.</p>
+      <label class="field">Email<input id="resetemail" type="email" autocomplete="username" required></label>
+      <button id="resetsend" class="btn-a wide" type="submit">Send reset link</button>
+      <p class="forgot"><button id="back" class="linkish" type="button">Back to sign in</button></p>
     </form>
   </div>
 </div></main>
-<script src="/admin/config.js?v=1"></script>
-<script type="module" src="/admin/login.js?v=1"></script>
+<script src="/admin/config.js?v=2"></script>
+<script type="module" src="/admin/login.js?v=2"></script>
 </body>
 </html>

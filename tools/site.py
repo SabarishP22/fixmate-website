@@ -1,7 +1,7 @@
 import os, re, datetime
 D=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EMAIL="support@fixmateworks.com"
-UPDATED="15 December 2026"
+UPDATED="21 December 2026"
 LEGAL=[("privacy","Privacy policy"),("terms","Terms of service"),("refunds","Refunds & cancellations"),("delete-account","Delete your account"),("contact","Contact")]
 def page(fname, title, desc, body, home=False):
     slug='' if fname=='index.html' else fname.replace('.html','')
@@ -12,7 +12,7 @@ def page(fname, title, desc, body, home=False):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="theme-color" content="#f7f5f0">
+<meta name="theme-color" content="#0a3d62">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -60,12 +60,12 @@ def doc(fname,title,desc,h1,inner):
 
 # ---------------- Home ----------------
 page("index.html","FixMate · Trusted home services near you",
-"Book trusted plumbers, electricians, cleaners and carpenters near you. Real prices, reviews from real bookings, chat and pay in the app. Your number stays private.",
+"Tell FixMate what’s wrong at home and get a trusted plumber, electrician, cleaner or carpenter nearby. Real prices, reviews from real jobs, and the pro is paid only after you confirm it’s fixed.",
 f"""<section class="hero"><div class="wrap">
   <div>
     <span class="kicker"><i></i>Early access on Android</span>
     <h1>Trusted help, <em>right next door.</em></h1>
-    <p class="lead">Find a plumber, electrician or cleaner who works near you, see what they charge before you book, and sort the whole job out in the app. No phone numbers changing hands.</p>
+    <p class="lead">Just say what’s wrong at home, in your own words. FixMate finds a plumber, electrician or cleaner who works near you, shows what they charge, and the pro is paid only after you confirm it’s fixed. No phone numbers changing hands.</p>
     <div class="actions">
       <a class="btn primary" href="#early-access">Get early access <span class="arr">→</span></a>
       <a class="btn line" href="#pros">I'm a professional</a>
@@ -78,12 +78,13 @@ f"""<section class="hero"><div class="wrap">
       <small>Your location</small><b>Edachira, Kochi</b>
       <div class="q">Search “tap leak”, “fan repair”</div>
     </div>
-    <div class="chips"><span class="on">All</span><span>Plumbing</span><span>Electrical</span><span>Cleaning</span><span>AC</span></div>
+    <div class="ask"><b>What’s wrong at home?</b><small>Say it in your own words. We’ll find who fixes it.</small>
+      <div class="f">Kitchen tap leaking</div>
+      <div class="qp"><span>Fan not working</span><span>AC not cooling</span><span>No power in a room</span></div></div>
+    <div class="help"><i>⚡</i>Need help today? 3 pros free near you</div>
     <div class="h">Available near you</div>
-    <div class="pro"><div class="av" style="background:#0f6b5f">RK</div><div><b>Rajesh K.</b><span class="m">Electrician · 4.9 (86) · 0.6 km</span></div><div class="p">₹299<small>Today</small></div></div>
-    <div class="pro"><div class="av" style="background:#b4652a">AT</div><div><b>Anu Thomas</b><span class="m">Home cleaning · 4.8 (52) · 1.2 km</span></div><div class="p">₹399<small>Tomorrow</small></div></div>
-    <div class="pro"><div class="av" style="background:#4b5a88">MS</div><div><b>Muthu S.</b><span class="m">Plumber · 4.7 (31) · 1.9 km</span></div><div class="p">₹249<small>Today</small></div></div>
-    <div class="nav"><span class="on">Home</span><span>Search</span><span>Bookings</span><span>Chats</span><span>Account</span></div>
+    <div class="pro"><div class="av" style="background:#0a3d62">RK</div><div><b>Rajesh K.</b><span class="m">Electrician · 4.9 (86) · 0.6 km</span></div><div class="p">₹299<small>Today</small></div></div>
+            <div class="nav"><span class="on">Home</span><span>Bookings</span><span>Messages</span><span>Account</span></div>
   </div></div>
 </div></section>
 
@@ -95,9 +96,9 @@ f"""<section class="hero"><div class="wrap">
   <span class="label">How it works</span>
   <h2>From “something’s broken” to booked, in about a minute.</h2>
   <ol class="steps line">
-    <li><span class="n">01</span><h3>Find someone close</h3><p>Pick a service or just describe the problem. Compare pros by distance, price and experience, with reviews written only by people who actually booked them.</p></li>
-    <li><span class="n">02</span><h3>Choose a time</h3><p>Every pro’s free slots are on their profile. Book the one that suits you and you’ll be notified the moment they confirm.</p></li>
-    <li><span class="n">03</span><h3>Chat, fix, review</h3><p>Talk through the details in the app, pay when the job is done, and leave a review that helps the next person on your street.</p></li>
+    <li><span class="n">01</span><h3>Say what’s wrong</h3><p>Type it or record a voice note, in English or Malayalam: “kitchen tap leaking”, “no power in one room”. Not sure who fixes it? FixMate works out the trade for you.</p></li>
+    <li><span class="n">02</span><h3>Book a pro or get quotes</h3><p>Book a nearby pro’s free slot, or post the job with photos and get itemised quotes from pros close by. Invite the ones you like, and ask them questions first.</p></li>
+    <li><span class="n">03</span><h3>Confirm it’s fixed</h3><p>The pro finishes with photos of the work. You check it and tap “It’s fixed”, and only then is the pro paid. Not fixed? You get a free return visit.</p></li>
   </ol>
 </div></section>
 
@@ -113,7 +114,9 @@ f"""<section class="hero"><div class="wrap">
     <div><dt>Working hours</dt><dd>Set the days and hours you work, add days off, and choose how far you’re willing to travel.</dd></div>
     <div><dt>Every request</dt><dd>You see the job, the area and the time before you accept. Decline anything that doesn’t suit you.</dd></div>
     <div><dt>Your profile</dt><dd>Show your experience, the languages you speak and photos of past work. Ratings come only from completed bookings.</dd></div>
-    <div><dt>Getting paid</dt><dd>Customers can pay by scanning your in-app QR code. Earnings go to your FixMate wallet and you withdraw to your UPI ID.</dd></div>
+    <div><dt>Jobs near you</dt><dd>Customers post jobs that don’t fit a fixed price. Send an itemised quote (labour, materials, visit fee) and win the work.</dd></div>
+    <div><dt>Your day at a glance</dt><dd>One Today screen shows new requests, upcoming jobs, this month’s earnings and what to do next, with one switch to start or pause new work.</dd></div>
+    <div><dt>Getting paid</dt><dd>Customers pay in the app or by scanning your QR code. Once they confirm the job is fixed (or after 48 hours), the money goes to your FixMate wallet and you withdraw to your UPI ID.</dd></div>
   </dl>
 </div></section>
 
@@ -130,7 +133,7 @@ f"""<section class="hero"><div class="wrap">
       <li><div><h3>Verified with Aadhaar</h3><p>Pros can verify their identity with UIDAI’s offline e-KYC. We check UIDAI’s digital signature and our team reviews every one before the Verified badge appears.</p></div></li>
       <li><div><h3>Reviews from real jobs only</h3><p>You can only review a pro after a completed booking, so a rating means someone actually did the work.</p></div></li>
       <li><div><h3>No exact locations</h3><p>Distances are rounded and photos have their GPS data removed, so nobody can pin down where a pro lives.</p></div></li>
-      <li><div><h3>Paid only when the job is done</h3><p>Pay in the app and FixMate holds the money until the job is completed — full refund if it’s cancelled. Extra charges need your approval. Payments run through Razorpay; we never see your card number, UPI PIN or bank login.</p></div></li>
+      <li><div><h3>Paid only when it’s fixed</h3><p>Pay in the app and FixMate holds the money until you confirm the job is fixed (or 48 hours pass without a problem) — full refund if it’s cancelled. Extra charges need your approval. Payments run through Razorpay; we never see your card number, UPI PIN or bank login.</p></div></li>
       <li><div><h3>SOS during every visit</h3><p>One tap alerts the FixMate team with the booking and your location, and offers to call 112.</p></div></li>
     </ol>
     <div class="notice"><strong>We can only help with jobs done through FixMate</strong><p>Support, refunds and dispute help cover jobs that were booked, discussed and paid in the app. If you swap numbers or pay outside FixMate, we can’t step in. Keep your details private and the whole job in the app.</p></div>
@@ -145,6 +148,8 @@ f"""<section class="hero"><div class="wrap">
   </div>
   <div class="faq">
     <details open><summary>Does FixMate cost anything?</summary><p>No. The app is free, and during launch there are no booking fees or commission. If that ever changes, the app will show the fee clearly before you confirm, and we’ll announce it at least 14 days ahead.</p></details>
+    <details><summary>What if it isn’t fixed?</summary><p>Tap “Not fixed” on the booking within 48 hours. The pro comes back once for free, and the payment stays on hold. If it still isn’t right, our team steps in.</p></details>
+    <details><summary>Which languages does the app use?</summary><p>The app follows your phone’s language: English, or Malayalam if your phone is set to it. You can describe problems in either.</p></details>
     <details><summary>Where can I use it?</summary><p>Anywhere pros have signed up near you. New areas open as more pros join.</p></details>
     <details><summary>How do I pay the pro?</summary><p>When the job starts, the pro shows a QR code in their app. Scan it and pay inside FixMate, so neither of you shares a number or UPI ID. Cash is fine too, but only in-app payments are covered by our refund and dispute help.</p></details>
     <details><summary>Can I cancel a booking?</summary><p>Yes, from the booking screen. The <a href="/refunds">refund and cancellation policy</a> has the details.</p></details>
@@ -296,7 +301,8 @@ doc("terms.html","Terms of Service","The rules for using FixMate as a customer o
 <ul>
 <li><strong>Start code.</strong> When a pro confirms, the customer gets a 4-digit start code. The pro must enter it to start the job, so the customer knows it’s really them. Customers: never share the code before the pro is at your door.</li>
 <li><strong>Extra charges.</strong> If a job needs parts or more work, the pro adds an extra charge in the app. It only counts once the customer approves it.</li>
-<li><strong>Protected Payment.</strong> When online payments are on, customers can pay through FixMate from the moment the visit is confirmed. FixMate holds the money and releases it to the pro when the job is completed. A cancelled or declined job is refunded in full.</li>
+<li><strong>Protected Payment.</strong> When online payments are on, customers can pay through FixMate from the moment the visit is confirmed. FixMate holds the money and releases it to the pro when the customer confirms the job is fixed, or automatically 48 hours after the pro finishes if the customer doesn’t report a problem. A cancelled or declined job is refunded in full.</li>
+<li><strong>Not fixed.</strong> If the customer reports within 48 hours that the job isn’t fixed, the pro makes one free return visit and the payment stays on hold. If it still isn’t resolved, FixMate support reviews the job and decides.</li>
 <li><strong>Cash.</strong> If you pay the pro in cash, the pro records it and the customer confirms it in the app (it confirms itself after 48 hours). Cash jobs are not covered by FixMate refunds or payment protection.</li>
 <li><strong>FixMate wallet.</strong> Customers can add money to a FixMate wallet by UPI or card and pay for jobs from it. Wallet payments follow Protected Payment: the money is held and released to the pro when the job is completed, and refunds for cancelled jobs go back to the wallet. Pros can also add money to their wallet. Each booking has an invoice showing the job price, approved extras, tips, FixMate’s commission and how it was paid.</li>
 <li><strong>Custom requests.</strong> If the service you need isn’t listed, you can describe the job and pros nearby can send a price and a time. Pros see only your area until you choose one. Choosing a quote creates a normal booking at that price, and these terms apply to it.</li>

@@ -1,7 +1,7 @@
 import os, re, datetime
 D=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EMAIL="support@fixmateworks.com"
-UPDATED="21 December 2026"
+UPDATED="24 December 2026"
 LEGAL=[("privacy","Privacy policy"),("terms","Terms of service"),("refunds","Refunds & cancellations"),("delete-account","Delete your account"),("contact","Contact")]
 def page(fname, title, desc, body, home=False):
     slug='' if fname=='index.html' else fname.replace('.html','')
@@ -171,17 +171,21 @@ doc("privacy.html","Privacy Policy","How FixMate collects, uses, shares and prot
 <h2 id="collect">1. Data we collect</h2>
 <table>
 <tr><th>Data</th><th>Examples</th><th>Why</th><th>Required?</th></tr>
-<tr><td>Account</td><td>Name, email address, optional phone number, profile photo. With Google sign-in: your name, email and Google account ID.</td><td>Create and secure your account; show your name on bookings and chats.</td><td>Name and email yes; phone and photo optional</td></tr>
-<tr><td>Location</td><td>Precise or approximate location when you tap “Use my current location”, or the area you search for; a pro’s base area. For pros: live location while they tap “On my way” to a confirmed visit.</td><td>Show pros near you; show pros the jobs in their area; let a customer follow the pro who is coming to their home.</td><td>Optional — you can type an area instead. Live location stops as soon as the job starts.</td></tr>
-<tr><td>Wallet and custom requests</td><td>Money you add to or spend from your FixMate wallet, and the jobs you describe in a custom request (title, details, budget, preferred day, address and area).</td><td>Keep your balance and invoices; show pros nearby the request so they can quote.</td><td>Optional — only if you use them. Pros see only the area of a request until you book them.</td></tr>
-<tr><td>Identity check (pros)</td><td>From the Aadhaar Paperless Offline e-KYC file a pro chooses to upload: name, birth year, gender, the last 4 digits of the Aadhaar number and the photo. Never the full Aadhaar number, address or the file itself.</td><td>Confirm the pro is who they say they are before showing the Verified badge.</td><td>Optional — only for the Verified badge</td></tr>
+<tr><td>Account</td><td>Name, email address, optional phone number (we can text a code to confirm it), profile photo. With Google sign-in: your name, email and Google account ID.</td><td>Create and secure your account; show your name on bookings and chats.</td><td>Name and email yes; phone and photo optional</td></tr>
+<tr><td>Location</td><td>Precise or approximate location when you tap “Use my current location”, or the area you search for; a pro’s base area; addresses you save, with floor and landmark. For pros: live location while they tap “On my way” to a confirmed visit.</td><td>Show pros near you; show pros the jobs in their area; let a customer follow the pro who is coming to their home.</td><td>Optional — you can type an area instead. Live location stops as soon as the job starts.</td></tr>
+<tr><td>Wallet and custom requests</td><td>Money you add to or spend from your FixMate wallet, and the jobs you describe in a custom request (title, details, answers to short questions, budget, preferred day, address and area).</td><td>Keep your balance and invoices; show pros nearby the request so they can quote.</td><td>Optional — only if you use them. Pros see only the area of a request until you book them.</td></tr>
+<tr><td>Identity check</td><td>One of two: a photo of a government ID (such as a passport, driving licence or voter ID) and the name on it; or the Aadhaar Paperless Offline e-KYC file, from which we keep the name, birth year, gender, last 4 digits and photo — never the full Aadhaar number, address or the file itself. Plus a live selfie: the app takes a few pictures while you look at the camera, turn your head and blink.</td><td>Confirm you are who you say you are. We compare the face in the selfie with the face on the ID, which gives a match score, and check that a real person is there.</td><td>Pros: yes, before taking jobs. Customers: optional.</td></tr>
+<tr><td>Photos, videos and voice notes</td><td>Photos and short videos of the problem, voice notes of up to a minute, photos in chat, and photos a pro takes of the work.</td><td>Show the pro what needs doing; keep a record of the job.</td><td>Optional. The camera and microphone are used only while you take a photo, record or talk.</td></tr>
+<tr><td>In-app calls</td><td>Who called whom, for which booking, when, and whether it was answered. We do <strong>not</strong> record calls or listen to them.</td><td>Let customers and pros talk without sharing numbers.</td><td>Optional</td></tr>
+<tr><td>Someone you book for</td><td>If you book for a family member or friend: the name and phone number of the person at that address.</td><td>So the pro can reach the person at the door.</td><td>Optional. Please ask them first.</td></tr>
+<tr><td>Your home</td><td>Appliances and other items you add (name, brand, model, dates, warranty, notes) and the FixMate jobs done on them.</td><td>Remind you about services and warranties; keep your home’s repair history.</td><td>Optional</td></tr>
 <tr><td>Safety</td><td>SOS alerts (who raised it, the booking and the location at that moment); “share the visit” links a customer sends to family.</td><td>Help in an emergency; let family follow a visit.</td><td>Only when you use them</td></tr>
 <tr><td>Bookings</td><td>Service, date and time, the visit address you enter, notes, status history.</td><td>Make and manage bookings.</td><td>Yes, to book</td></tr>
-<tr><td>Messages & reviews</td><td>In-app chat messages, star ratings, review text, photos pros upload to their profile.</td><td>Let customers and pros talk without sharing numbers; help others choose.</td><td>Optional</td></tr>
+<tr><td>Messages & reviews</td><td>In-app chat messages, star ratings, review text, photos pros upload to their profile, and what you write to FixMate support.</td><td>Let customers and pros talk without sharing numbers; help others choose.</td><td>Optional</td></tr>
 <tr><td>Payments</td><td>Amount, status, Razorpay reference IDs; a pro’s UPI ID for withdrawals.</td><td>Process payments, refunds and payouts; keep legally required records.</td><td>Only when you pay or withdraw</td></tr>
 <tr><td>Device & diagnostics</td><td>Push-notification token, app version, device model, crash reports, anonymous usage events (screens opened, buttons tapped).</td><td>Send notifications you expect, fix crashes, improve the app.</td><td>Notifications optional; diagnostics automatic</td></tr>
 </table>
-<p>We do <strong>not</strong> collect your contacts, SMS, call logs, files, microphone or camera (other than a photo you choose to upload), and we never see your card number, UPI PIN or bank password. Photos you upload have their location metadata (EXIF/GPS) removed before they are stored.</p>
+<p>We do <strong>not</strong> read your contacts, SMS, phone call log or other files, and never use the camera or microphone in the background. We never see your card number, UPI PIN or bank password. Photos you upload have their location metadata (EXIF/GPS) removed before they are stored. Videos are stored as your phone recorded them, so a video can still contain the place it was recorded if your camera app saves that.</p>
 
 <h2 id="use">2. How we use your data</h2>
 <ul>
@@ -195,20 +199,27 @@ doc("privacy.html","Privacy Policy","How FixMate collects, uses, shares and prot
 
 <h2 id="see">3. What other people can see</h2>
 <ul>
-<li><strong>Everyone</strong> can see a pro’s name, photo, services, prices, working hours, rating, reviews and an approximate distance (deliberately rounded so a pro’s exact location can’t be worked out).</li>
-<li><strong>A pro</strong> sees the customer’s name, the booking details and the visit address once a booking is made with them.</li>
-<li><strong>Phone numbers and UPI IDs are never shown</strong> between customers and pros. You talk and pay inside FixMate.</li>
+<li><strong>Everyone</strong> can see a pro’s name, photo, services, prices, working hours, rating, reviews, work photos and an approximate distance (deliberately rounded so a pro’s exact location can’t be worked out).</li>
+<li><strong>Photos a pro takes of a finished job</strong> also show on the pro’s public profile, marked “From a FixMate job”, without your name or address. If a photo shows something in your home you want private, ask the pro to delete it or <a href="/contact">write to us</a>.</li>
+<li><strong>A pro</strong> sees the customer’s name, the booking details, the visit address, and any photos, videos or voice note added to the booking, once a booking is made with them. Photos, videos and voice notes on a custom request can be seen by the pros nearby who can quote for it, so don’t show or say your address in them.</li>
+<li><strong>Phone numbers and UPI IDs are never shown</strong> between customers and pros. You talk and pay inside FixMate. One exception: if you book for someone else, the pro sees the name and phone number you gave for that person, only while the job is open.</li>
+<li><strong>Earlier FixMate work at your home</strong> (what was done and when, without prices or other pros’ names) is shown to a pro you book. You can switch this off in the app.</li>
 <li><strong>While a pro is on the way</strong>, the customer of that visit sees the pro’s live location and distance. It stops when the job starts. A “share the visit” link shows family the pro’s name, the service, the status and (only while on the way) the location — never phone numbers, the address or prices.</li>
-<li><strong>Identity check details</strong> are seen only by FixMate staff reviewing them. Customers see just the Verified badge.</li>
+<li><strong>Identity check details</strong> are seen only by FixMate staff reviewing them. Some checks are decided automatically; if you think a result is wrong, <a href="/contact">contact us</a>. Other people see just the Verified badge.</li>
 </ul>
 
 <h2 id="share">4. Who we share data with</h2>
-<p>We share data only with service providers that run parts of FixMate for us, under contracts that limit their use of it:</p>
+<p>We share data only with service providers that run parts of FixMate for us, under their terms for handling data. OpenStreetMap is a public service, so it gets only a map point:</p>
 <table>
 <tr><th>Provider</th><th>What for</th><th>Data</th></tr>
 <tr><td>Google Firebase (Authentication, Cloud Messaging, Crashlytics, Analytics)</td><td>Sign-in, push notifications, crash reports, anonymous usage statistics</td><td>Email, Google account ID, device token, crash and usage data</td></tr>
-<tr><td>Razorpay</td><td>Processing payments and refunds</td><td>Amount, name, email; your payment details go directly to Razorpay</td></tr>
-<tr><td>Render (servers and database)</td><td>Hosting the FixMate service and storing its data</td><td>All service data, stored encrypted at rest</td></tr>
+<tr><td>Google Cloud Vision</td><td>Reading the printed text on an ID photo, when automatic checks are on</td><td>The ID photo. The face comparison runs on our own server; your selfie is not sent.</td></tr>
+<tr><td>Google (call connection)</td><td>Helping two phones find each other for an in-app call</td><td>Your internet (IP) address. The call itself normally goes straight between the two phones, so each phone also learns the other’s IP address.</td></tr>
+<tr><td>Razorpay</td><td>Processing payments and refunds</td><td>Amount, name, email, phone number if you added one; your payment details go directly to Razorpay</td></tr>
+<tr><td>Render (servers) and Neon (database)</td><td>Hosting the FixMate service and storing its data</td><td>All service data, stored encrypted at rest</td></tr>
+<tr><td>Brevo</td><td>Sending emails, such as codes, reminders and account notices</td><td>Name, email address and the text of the email</td></tr>
+<tr><td>MSG91</td><td>Texting the code that confirms a phone number</td><td>Phone number and the code</td></tr>
+<tr><td>OpenStreetMap services (Nominatim, Overpass)</td><td>Turning a map point into a street or building name</td><td>The map point only — not your name or account</td></tr>
 <tr><td>Google Play</td><td>Distributing the app</td><td>As described in Google’s own privacy policy</td></tr>
 </table>
 <p>Some providers process data outside India (for example in Singapore or the United States) with appropriate safeguards. We may also disclose data when required by law or to protect people’s safety.</p>
@@ -216,14 +227,17 @@ doc("privacy.html","Privacy Policy","How FixMate collects, uses, shares and prot
 <h2 id="keep">5. How long we keep data</h2>
 <ul>
 <li>Account, profile and location: while your account is active. A pro’s live location is kept only while they are on the way and is cleared when the job starts.</li>
-<li>Identity checks: while the pro’s account is active; deleted with the account.</li>
+<li>ID photos, Aadhaar photos and selfies: only until the check is approved or rejected, then deleted. The result (name, type of ID, birth year, gender, last 4 digits, match scores) stays while your account is active and is deleted with it.</li>
+<li>Photos, videos and voice notes the customer adds to a booking or request: 60 days after it ends, or longer while a problem with that job is still open.</li>
+<li>Photos on a pro’s profile, including photos of finished jobs: until the pro deletes them or their account.</li>
+<li>Records of calls: with the booking they belong to. The technical data that connects a call is deleted about an hour after it ends.</li>
 <li>Bookings, chat messages and reviews: while your account is active; after deletion they are anonymised (see below).</li>
 <li>Payment and payout records: as long as Indian tax and accounting laws require (generally up to 8 years).</li>
 <li>Crash reports and analytics: up to 90 days (Crashlytics) and 14 months (Analytics).</li>
 </ul>
 
 <h2 id="delete">6. Deleting your account</h2>
-<p>You can delete your account any time in the app: <strong>Account → Settings → Delete account</strong>. You can also ask us by email — see the <a href="/delete-account">account deletion page</a>. When you delete your account we immediately sign you out on every device and remove your name, email, phone number, photo, saved locations, sign-in methods, push tokens, saved pros, pro profile, services, work photos and identity check (including the Aadhaar photo). Bookings, messages and reviews that other people were part of stay, shown as from “Deleted user”, and payment records are kept only as long as the law requires.</p>
+<p>You can delete your account any time in the app: <strong>Account → Settings → Delete account</strong>. You can also ask us by email — see the <a href="/delete-account">account deletion page</a>. If a job, a payment, a withdrawal or a help case is still open, we accept your request and finish it as soon as that is settled. When your account is deleted we sign you out on every device and remove your name, email, phone number, photo, saved addresses, the names and numbers of people you booked for, voice notes, home items, sign-in methods, push tokens, saved pros, pro profile, services, work photos and identity check. Bookings (with the visit address), messages, photos sent in chat and reviews stay for the other person, shown as from “Deleted user”, and payment records are kept only as long as the law requires.</p>
 
 <h2 id="rights">7. Your rights and choices</h2>
 <ul>
@@ -250,21 +264,24 @@ doc("privacy.html","Privacy Policy","How FixMate collects, uses, shares and prot
 doc("delete-account.html","Delete your account","How to delete your FixMate account and data, what is deleted, and what is kept.","Delete your FixMate account",f'''
 <p>You can delete your FixMate account and its personal data at any time, from the app or by email. Deleting is permanent.</p>
 
-<h2>Option 1 · In the app (instant)</h2>
+<h2>Option 1 · In the app</h2>
 <ol class="howto">
 <li>Open FixMate and sign in.</li>
 <li>Tap <strong>Account</strong> in the bottom bar, then <strong>Settings</strong>.</li>
 <li>Tap <strong>Delete account</strong> and confirm.</li>
 </ol>
-<p>Your account is deleted straight away and you are signed out on all your devices.</p>
+<p>If nothing is open, your account is deleted straight away and you are signed out on all your devices.</p>
+<p>If you still have a job in progress, a recurring plan, a payment to make, money in your pro wallet, a withdrawal on its way or an open help case, the app shows you what it is. We keep your request, stop new work, and delete the account by itself as soon as everything is settled. You can take the request back until then.</p>
 
 <h2>Option 2 · By email (if you no longer have the app)</h2>
-<p>Email <a href="mailto:{EMAIL}?subject=Delete%20my%20FixMate%20account&body=Please%20delete%20my%20FixMate%20account.%0A%0AEmail%20address%20on%20the%20account%3A%20">{EMAIL}</a> from the email address on your account, with the subject “Delete my FixMate account”. We confirm it’s you and delete the account within 7 days, then reply to confirm.</p>
+<p>Email <a href="mailto:{EMAIL}?subject=Delete%20my%20FixMate%20account&body=Please%20delete%20my%20FixMate%20account.%0A%0AEmail%20address%20on%20the%20account%3A%20">{EMAIL}</a> from the email address on your account, with the subject “Delete my FixMate account”. We confirm it’s you and delete the account within 7 days, or once anything still open is settled, then reply to confirm.</p>
 
 <h2>What is deleted</h2>
 <ul>
 <li>Your name, email address, phone number and profile photo</li>
-<li>Your saved locations and saved pros</li>
+<li>Your saved addresses, home items and saved pros</li>
+<li>The names and phone numbers of people you booked for</li>
+<li>Your voice notes, and your identity check</li>
 <li>Your sign-in (email/password or Google) and all active sessions</li>
 <li>Your push-notification tokens</li>
 <li>If you were a pro: your pro profile, services, prices, working hours and work photos — you stop appearing in search immediately</li>
@@ -272,11 +289,12 @@ doc("delete-account.html","Delete your account","How to delete your FixMate acco
 
 <h2>What is kept, and for how long</h2>
 <ul>
-<li><strong>Bookings, chat messages and reviews</strong> you shared with other people stay for them, but your name and photo are replaced with “Deleted user”.</li>
+<li><strong>Bookings, chat messages, photos sent in chat and reviews</strong> you shared with other people stay for them, but your name and photo are replaced with “Deleted user”. A past booking keeps its visit address.</li>
+<li><strong>Photos and videos of a problem</strong> are deleted 60 days after that booking ends.</li>
 <li><strong>Payment and payout records</strong> are kept only as long as Indian tax and accounting laws require (generally up to 8 years), and then deleted.</li>
 <li><strong>Crash reports and anonymous analytics</strong> never contain your name or contact details and expire on their own (up to 90 days and 14 months).</li>
 </ul>
-<div class="note">If you have money in your pro wallet, withdraw it before deleting your account. A withdrawal that is already on its way is still paid out.</div>
+<div class="note">If you have money in your FixMate wallet, withdraw it before deleting your account, or <a href="/contact">contact us</a> about money you added yourself.</div>
 ''')
 
 # ---------------- Terms ----------------
@@ -289,7 +307,7 @@ doc("terms.html","Terms of Service","The rules for using FixMate as a customer o
 <h2>3. Customers</h2>
 <ul><li>Give a correct address and an honest description of the job.</li><li>Be present (or arrange access) at the booked time and treat pros with respect.</li><li>Pay the agreed price for completed work.</li></ul>
 <h2>4. Pros</h2>
-<ul><li>Only offer services you are qualified and legally allowed to do; you are responsible for any licences, insurance and taxes.</li><li>Show your real prices and availability, and honour bookings you accept.</li><li>Do your work safely and professionally, and respect customers’ homes and privacy.</li><li>Payments you receive through FixMate are added to your wallet and can be withdrawn to your UPI ID. Withdrawals are usually sent within 2 working days.</li></ul>
+<ul><li>Only offer services you are qualified and legally allowed to do; you are responsible for any licences, insurance and taxes.</li><li>Show your real prices and availability, and honour bookings you accept.</li><li>Photos you add to a job also show on your public profile. Don’t photograph people, papers or anything private in a customer’s home.</li><li>Do your work safely and professionally, and respect customers’ homes and privacy.</li><li>Payments you receive through FixMate are added to your wallet and can be withdrawn to your UPI ID. Withdrawals are usually sent within 2 working days. If you change your UPI ID, withdrawals to the new one start after 24 hours, to protect you from fraud.</li><li>You must pass our identity check before you can take jobs.</li></ul>
 <h2>5. Fees</h2>
 <p>FixMate is free during our launch. If we introduce a booking fee for customers or a commission for pros, we will show it clearly in the app before you book or accept a job, and announce it at least 14 days before it starts.</p>
 <h2>6. Payments</h2>
@@ -303,21 +321,26 @@ doc("terms.html","Terms of Service","The rules for using FixMate as a customer o
 <li><strong>Extra charges.</strong> If a job needs parts or more work, the pro adds an extra charge in the app. It only counts once the customer approves it.</li>
 <li><strong>Protected Payment.</strong> When online payments are on, customers can pay through FixMate from the moment the visit is confirmed. FixMate holds the money and releases it to the pro when the customer confirms the job is fixed, or automatically 48 hours after the pro finishes if the customer doesn’t report a problem. A cancelled or declined job is refunded in full.</li>
 <li><strong>Not fixed.</strong> If the customer reports within 48 hours that the job isn’t fixed, the pro makes one free return visit and the payment stays on hold. If it still isn’t resolved, FixMate support reviews the job and decides.</li>
+<li><strong>Stopping a job halfway.</strong> If a pro has started but can’t finish, they can ask in the app for part of the price for the work and parts already done. The customer sees the amount and what was done, and can agree or not. If the customer agrees, the job closes at that amount, which replaces the price, extra charges, urgent charge and tip. If the customer doesn’t agree, or doesn’t answer within 24 hours, FixMate looks at it and decides. Until then nothing more has to be paid, and money already paid in the app stays on hold. The pro can also go on and finish at the full price.</li>
 <li><strong>Cash.</strong> If you pay the pro in cash, the pro records it and the customer confirms it in the app (it confirms itself after 48 hours). Cash jobs are not covered by FixMate refunds or payment protection.</li>
 <li><strong>FixMate wallet.</strong> Customers can add money to a FixMate wallet by UPI or card and pay for jobs from it. Wallet payments follow Protected Payment: the money is held and released to the pro when the job is completed, and refunds for cancelled jobs go back to the wallet. Pros can also add money to their wallet. Each booking has an invoice showing the job price, approved extras, tips, FixMate’s commission and how it was paid.</li>
 <li><strong>Custom requests.</strong> If the service you need isn’t listed, you can describe the job and pros nearby can send a price and a time. Pros see only your area until you choose one. Choosing a quote creates a normal booking at that price, and these terms apply to it.</li>
 <li><strong>Tips</strong> are optional and go to the pro in full.</li>
 <li><strong>Need it now.</strong> Pros who switch on “Available now” can be asked to come over as soon as possible. Arrival times shown in the app are estimates.</li>
 <li><strong>SOS.</strong> During a visit either side can alert FixMate from the booking screen. In an emergency always call 112 first.</li>
-<li><strong>Verified badge.</strong> Pros can verify their identity with Aadhaar offline e-KYC. FixMate checks UIDAI’s signature and staff review every check. Verification confirms identity only; it is not a guarantee of the quality of the work.</li>
+<li><strong>Verified badge.</strong> Pros must confirm their identity, and customers can, with a photo of a government ID or Aadhaar offline e-KYC, plus a live selfie. The check is decided automatically or by FixMate staff. It confirms identity only; it is not a guarantee of the quality of the work.</li>
+<li><strong>Recurring plans.</strong> You can book the same pro for regular visits. Each visit follows these terms, and the plan’s price, days and billing are shown before you agree. Either side can end a plan in the app.</li>
+<li><strong>Booking for someone else.</strong> You can book for a family member or friend and give their name and phone number so the pro can reach them. Ask them first. You stay responsible for the booking and the payment.</li>
 </ul>
-<h2>6b. FixMate Promise</h2>
+<h2>6b. Unpaid jobs</h2>
+<p>When online payments are on and a finished job or plan bill isn’t paid, we remind you first. After 7 days you can’t make new bookings or take new jobs, and recurring plans pause. After 14 days we send a final notice. After 30 days the account is suspended, and the same email or phone number can’t be used for a new one. Paying what is due lifts all of this straight away. If you think a bill is wrong, tell us in the app.</p>
+<h2>6c. FixMate Promise</h2>
 <ul>
 <li><strong>Something's not right.</strong> Within 7 days of a completed job booked through FixMate, the customer can report a problem from the booking. The pro is asked to fix it free of charge. If it isn't sorted out, FixMate may refund what the customer paid in the app and take that amount back from the pro's FixMate wallet.</li>
 <li><strong>Pro didn't come.</strong> If the job hasn't started 30 minutes after the booked time, the customer can report a no-show. The booking is cancelled and everything paid in the app (including any booking fee) is refunded. Repeated no-shows can lead to a pro's account being limited or closed.</li>
 <li>The Promise covers jobs booked and paid through FixMate. It is not insurance for damage or injury.</li>
 </ul>
-<h2>6c. Referrals and free offers</h2>
+<h2>6d. Referrals and free offers</h2>
 <ul>
 <li>Each account has an invite code. A new customer who joins with a code gets a discount (currently ₹50) on their first job paid in the app; the person who invited them gets the same when that first job is completed. Inviting a pro earns a bonus (currently ₹100) when that pro completes their first job.</li>
 <li>Rewards are discounts paid by FixMate on jobs paid in the app. They can't be exchanged for cash (except pro bonuses, which go to the pro's FixMate wallet). One code per new account, used before its first completed job. Amounts can change and FixMate may cancel rewards gained through fake accounts or misuse.</li>
@@ -328,7 +351,7 @@ doc("terms.html","Terms of Service","The rules for using FixMate as a customer o
 <h2>8. Liability</h2>
 <p>FixMate is provided “as is”. To the extent the law allows, we are not liable for indirect losses, or for disputes, damage or injury arising from services agreed between customers and pros. Our total liability to you is limited to the fees you paid us in the 12 months before the claim. Nothing in these terms limits rights you have under Indian consumer law.</p>
 <h2>9. Ending your account</h2>
-<p>You can delete your account at any time (<a href="/delete-account">how</a>).</p>
+<p>You can ask to delete your account at any time (<a href="/delete-account">how</a>). If a job, payment or help case is still open, it is deleted once that is settled.</p>
 <h2>10. Changes and law</h2>
 <p>We may update these terms and will tell you in the app about important changes. These terms are governed by the laws of India, and the courts of Tamil Nadu have jurisdiction.</p>
 <h2>11. Contact</h2>
@@ -340,11 +363,20 @@ doc("refunds.html","Refund & Cancellation Policy","When bookings can be cancelle
 <h2>Cancelling a booking</h2>
 <ul>
 <li><strong>Before the pro confirms:</strong> cancel free of charge from the booking screen.</li>
-<li><strong>After the pro confirms:</strong> cancel free of charge up to 2 hours before the visit. Cancelling within 2 hours of the visit may mean any booking fee you paid is not refunded, because the pro has kept that time for you.</li>
+<li><strong>After the pro confirms:</strong> cancel free of charge up to 2 hours before the visit. Cancelling within 2 hours of the visit may mean any booking fee you paid is not refunded, because the pro has kept that time for you. The same applies if you cancel after the pro has arrived.</li>
+<li><strong>If the pro says the job needs a different kind of pro,</strong> you can cancel free of charge and any booking fee is refunded.</li>
 <li><strong>If the pro declines or cancels,</strong> or doesn’t respond in time, any booking fee is refunded in full, automatically.</li>
 </ul>
 <h2>Payments for the job (Protected Payment)</h2>
 <p>You can pay through FixMate once the pro confirms the visit. We hold the money and release it to the pro only when the job is completed. If the booking is cancelled or declined before that, the full amount is refunded automatically. Extra charges count only after you approve them in the app. If you were charged for a job that didn’t happen, or charged twice, contact us within 7 days and we will refund you in full.</p>
+<h2>If the job isn’t fixed</h2>
+<p>After the pro finishes, the app asks if it’s fixed. If you say no within 48 hours, the pro has 48 hours to come back once, free of charge, and your payment stays on hold. If it still isn’t fixed, FixMate looks at it and decides, which can mean a full or part refund. If you don’t answer within 48 hours, the job counts as fixed and the money goes to the pro.</p>
+<h2>If the pro stops halfway</h2>
+<p>If a pro has started but can’t finish, they can ask for part of the price for the work already done. You decide in the app:</p>
+<ul>
+<li><strong>You agree:</strong> the job closes at that amount. Anything you paid in the app above it is refunded. If you paid more than that in cash, the pro gives the extra back to you in cash. If you paid less, you pay only what is left.</li>
+<li><strong>You don’t agree, or don’t answer within 24 hours:</strong> FixMate looks at it and decides the amount. Until then you don’t have to pay anything more, and money already paid in the app stays on hold.</li>
+</ul>
 <h2>FixMate Promise refunds</h2>
 <p>If a pro doesn't come, report it from the booking 30 minutes after the booked time: the booking is cancelled and everything you paid in the app is refunded automatically. If a completed job isn't right, report it within 7 days: the pro is asked to fix it free, and if it isn't sorted, FixMate can refund what you paid in the app. Referral discounts used on a refunded job are returned to your account.</p>
 <h2>Wallet payments</h2>

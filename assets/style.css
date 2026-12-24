@@ -167,7 +167,7 @@ footer.site .legal{margin-top:56px;padding-top:24px;border-top:1px solid var(--l
 .docnav a{display:block;padding:7px 0 7px 14px;border-left:1px solid var(--line);color:var(--ink-2);text-decoration:none}
 .docnav a:hover{color:var(--ink);border-left-color:var(--ink-2)}
 .docnav a[aria-current]{color:var(--ink);border-left:2px solid var(--brand);padding-left:13px;font-weight:600}
-@media(max-width:900px){.docwrap{grid-template-columns:1fr;gap:28px;padding-top:32px}.docnav{position:static;display:flex;flex-wrap:wrap;gap:4px 14px}.docnav h4{width:100%}.docnav a{border:0;padding:2px 0}.docnav a[aria-current]{border:0;padding:2px 0;color:var(--brand)}}
+@media(max-width:900px){.docwrap{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:32px}.docnav{position:static;display:flex;flex-wrap:wrap;gap:4px 14px}.docnav h4{width:100%}.docnav a{border:0;padding:2px 0}.docnav a[aria-current]{border:0;padding:2px 0;color:var(--brand)}}
 article.doc h1{font-size:clamp(36px,5vw,54px);letter-spacing:-.03em}
 article.doc .updated{font:500 13px/1 var(--mono);color:var(--mute);margin:18px 0 40px;padding-bottom:28px;border-bottom:1px solid var(--line)}
 article.doc h2{font-size:25px;margin:52px 0 14px}

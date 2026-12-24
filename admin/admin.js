@@ -64,14 +64,23 @@ export function clearSession() { sessionStorage.removeItem(KEY); }
 
 const base = () => cfg.apiBaseUrl.replace(/\/+$/, "") + "/api/v1";
 
+const BUSY = "The FixMate server isn't answering right now. Wait a minute and try again.";
 async function readError(res) {
-  try { const j = await res.json(); return j.message || res.statusText; } catch { return res.statusText || "Request failed"; }
+  if (res.status >= 502 && res.status <= 504) return BUSY;
+  // A field's own message ("Tell them what to fix") says more than the general one.
+  try { const j = await res.json(); return Object.values(j.fieldErrors || {})[0] || j.message || BUSY; } catch { return BUSY; }
+}
+
+/** fetch, with plain words when the server can't be reached at all. */
+async function send(url, options) {
+  try { return await fetch(url, options); }
+  catch { throw new Error("Couldn't reach the FixMate server. Check your connection and try again."); }
 }
 
 /** Trades a Firebase sign-in for a FixMate session. The server lets in existing admins only. */
 async function exchange(user) {
   const idToken = await user.getIdToken(true);
-  const res = await fetch(base() + "/auth/admin/firebase", {
+  const res = await send(base() + "/auth/admin/firebase", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken }),
   });
   // The FixMate session is all this page needs; drop the Firebase one straight away.
@@ -130,10 +139,12 @@ let refreshing = null;
 async function refresh() {
   const s = session();
   if (!s?.refreshToken) throw new Error("signed-out");
-  refreshing ??= fetch(base() + "/auth/refresh", {
+  refreshing ??= send(base() + "/auth/refresh", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refreshToken: s.refreshToken }),
   }).then(async (res) => {
-    if (!res.ok) { clearSession(); throw new Error("signed-out"); }
+    // Only the server saying "no" ends the session. A restart or a busy minute doesn't sign anyone out.
+    if (res.status === 400 || res.status === 401 || res.status === 403) { clearSession(); throw new Error("signed-out"); }
+    if (!res.ok) throw new Error(await readError(res));
     const a = await res.json();
     saveSession({ ...s, accessToken: a.accessToken, refreshToken: a.refreshToken, user: a.user });
   }).finally(() => { refreshing = null; });
@@ -144,7 +155,7 @@ async function refresh() {
 export async function api(path, { method = "GET", body } = {}, retried = false) {
   const s = session();
   if (!s) throw new Error("signed-out");
-  const res = await fetch(base() + path, {
+  const res = await send(base() + path, {
     method,
     headers: { Authorization: "Bearer " + s.accessToken, ...(body !== undefined ? { "Content-Type": "application/json" } : {}) },
     body: body !== undefined ? JSON.stringify(body) : undefined,

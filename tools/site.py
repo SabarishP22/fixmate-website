@@ -16,7 +16,7 @@ def page(fname, title, desc, body, home=False):
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=2">
+<link rel="stylesheet" href="/assets/style.css?v=3">
 <link rel="canonical" href="https://fixmateworks.com/{slug}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">

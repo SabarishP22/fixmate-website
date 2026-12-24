@@ -1,4 +1,4 @@
-import { api, cfg, configProblem, currentEnv, environments, esc, session, signOut } from "/admin/admin.js?v=4";
+import { api, cfg, configProblem, currentEnv, environments, esc, session, signOut } from "/admin/admin.js?v=5";
 
 // ---------------------------------------------------------------- setup
 
@@ -7,6 +7,8 @@ if (!s0 || configProblem()) location.replace("/admin/login/");
 
 const me = s0?.user || {};
 const canLive = !!(me.isSuperAdmin || me.canLiveTrack);
+// ID checks are support work: an admin set to finance only can't open them.
+const canVerify = me.adminScope !== "FINANCE";
 const $ = (id) => document.getElementById(id);
 const view = $("view");
 
@@ -123,8 +125,7 @@ function payPills(o) {
 
 const NAV = [
   ...(canLive ? [["overview", "Overview", "Live tracking"], ["orders", "Orders"], ["payments", "Payments"], ["wallets", "Wallets"]] : []),
-  ["verifications", "Verifications", "Manage"],
-  ["admins", "Admins"],
+  ...(canVerify ? [["verifications", "Verifications", "Manage"], ["admins", "Admins"]] : [["admins", "Admins", "Manage"]]),
 ];
 const TITLES = {
   overview: ["Overview", "Everything happening on FixMate right now"],
@@ -282,7 +283,8 @@ function renderOrders() {
 
 function openOrder(id) {
   const o = (state.live?.orders || []).find((x) => x.id === Number(id));
-  if (!o) return;
+  if (!o) { show(`Order #${id} is older than the orders listed here. Look it up in the FixMate app.`); return; }
+  const again = state.open === o.id, top = $("drawer").scrollTop;
   state.open = o.id;
   const at = stepOf(o), stop = isStopped(o), st = stage(o);
   const evs = state.events.filter((e) => e.bookingId === o.id).sort((a, b) => a.at - b.at);
@@ -302,7 +304,9 @@ function openOrder(id) {
       <dt>Platform fee</dt><dd>${{ NOT_REQUIRED: "No fee", WAIVED: "Free (offer)", PENDING: "Pending", PAID: "Paid", REFUNDED: "Refunded" }[o.feeStatus] || esc(o.feeStatus)}</dd>
       <dt>Review</dt><dd>${o.reviewed ? (o.rating ? o.rating + "★" : "Submitted") : "Not yet"}</dd></dl></section>
     <section><h3>Timeline</h3>${evs.length ? `<ul class="feed">${evs.map(feedItem).join("")}</ul>` : `<p class="sub2">Events from before this page opened aren't kept here; new ones appear as they happen.</p>`}</section>`;
-  d.classList.add("open"); d.setAttribute("aria-hidden", "false"); $("scrim").hidden = false; d.focus();
+  d.classList.add("open"); d.setAttribute("aria-hidden", "false"); $("scrim").hidden = false;
+  // A refresh of the open order keeps the reader's place.
+  if (again) d.scrollTop = top; else { d.scrollTop = 0; d.focus(); }
 }
 function closeDrawer() {
   state.open = null;
@@ -310,7 +314,8 @@ function closeDrawer() {
 }
 $("scrim").addEventListener("click", closeDrawer);
 $("drawer").addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeDrawer(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return;
+  const photo = document.querySelector(".viewer"); if (photo) photo.remove(); else closeDrawer(); });
 
 // ---------------------------------------------------------------- payments and wallets
 
@@ -447,8 +452,12 @@ view.addEventListener("click", async (e) => {
     let note = null;
     if (rj) { note = prompt("Why is it rejected? The person will see this."); if (note === null) return; }
     (ap || rj).disabled = true;
-    try { await api(`/admin/verifications/${id}`, { method: "PUT", body: { approve: !!ap, note } }); await loadVerifications(); render(); }
-    catch (err) { fail(err); (ap || rj).disabled = false; }
+    try { await api(`/admin/verifications/${id}`, { method: "PUT", body: { approve: !!ap, note } }); await loadVerifications(); show(""); renderNav(); render(); }
+    catch (err) {
+      (ap || rj).disabled = false; fail(err);
+      // Another admin decided it first: show the list as it is now, and keep the message.
+      if (err.status === 404 || err.status === 409) await loadVerifications().then(() => { renderNav(); render(); }).catch(() => {});
+    }
   }
 });
 view.addEventListener("keydown", (e) => {
@@ -460,7 +469,7 @@ view.addEventListener("change", async (e) => {
   const box = e.target.closest("input[data-live]");
   if (!box) return;
   box.disabled = true;
-  try { state.admins = await api("/admin/admins/live-tracking", { method: "POST", body: { email: box.dataset.live, allowed: box.checked } }); render(); }
+  try { state.admins = await api("/admin/admins/live-tracking", { method: "POST", body: { email: box.dataset.live, allowed: box.checked } }); show(""); render(); }
   catch (err) { box.checked = !box.checked; box.disabled = false; fail(err); }
 });
 
@@ -494,24 +503,27 @@ async function loadLive() {
 async function loadVerifications() { state.verifications = await api("/admin/verifications"); }
 async function loadAdmins() { state.admins = await api("/admin/admins"); }
 
-let busy = false;
+let busy = false, again = false, loadFailed = false;
 async function load() {
-  if (busy) return; busy = true;
+  // Opening another section while one is still loading: load the new one right after.
+  if (busy) { again = true; return; }
+  busy = true;
   try {
     if (["overview", "orders", "payments", "wallets"].includes(page)) { if (!state.paused) await loadLive(); }
     else if (page === "verifications") await loadVerifications();
     else if (page === "admins") await loadAdmins();
+    if (loadFailed) { loadFailed = false; show(""); }
     renderNav();
     if (!document.querySelector(".viewer")) render();
     if (state.open) openOrder(state.open);
-  } catch (e) { fail(e); }
-  finally { busy = false; }
+  } catch (e) { loadFailed = true; fail(e); }
+  finally { busy = false; if (again) { again = false; load(); } }
 }
 
 renderNav(); render(); load();
-if (page !== "verifications") loadVerifications().then(renderNav).catch(() => {});
+if (canVerify && page !== "verifications") loadVerifications().then(renderNav).catch(() => {});
 setInterval(() => {
   if (document.hidden) return;
-  if (["overview", "orders", "payments", "wallets"].includes(page) && !state.paused) load(); else renderHeader();
+  if (["overview", "orders", "payments", "wallets"].includes(page) && !state.paused || loadFailed) load(); else renderHeader();
 }, 10_000);
 setInterval(renderHeader, 15_000);

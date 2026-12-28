@@ -1,4 +1,5 @@
 import { api, cfg, configProblem, currentEnv, environments, esc, session, signOut } from "/admin/admin.js?v=5";
+import * as money from "/admin/money.js?v=1";
 
 // ---------------------------------------------------------------- setup
 
@@ -9,6 +10,8 @@ const me = s0?.user || {};
 const canLive = !!(me.isSuperAdmin || me.canLiveTrack);
 // ID checks are support work: an admin set to finance only can't open them.
 const canVerify = me.adminScope !== "FINANCE";
+const canCases = canVerify;
+const canMoney = me.adminScope !== "SUPPORT";
 const $ = (id) => document.getElementById(id);
 const view = $("view");
 
@@ -47,6 +50,10 @@ const ICON = {
   money: I('<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>'),
   users: I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/>'),
   search: I('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'),
+  cases: I('<path d="M4 12a8 8 0 0 1 16 0"/><rect x="2.5" y="12" width="4.5" height="6" rx="1.5"/><rect x="17" y="12" width="4.5" height="6" rx="1.5"/><path d="M19.5 18c0 2-2 3-5 3"/>'),
+  withdrawals: I('<path d="M4 10l8-6 8 6M6 10v8M10 10v8M14 10v8M18 10v8M3 20.5h18"/>'),
+  refunds: I('<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5L4 9l4 4"/>'),
+  earnings: I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
   close: I('<path d="M6 6l12 12M18 6L6 18"/>'),
 };
 
@@ -125,13 +132,24 @@ function payPills(o) {
 
 const NAV = [
   ...(canLive ? [["overview", "Overview", "Live tracking"], ["orders", "Orders"], ["payments", "Payments"], ["wallets", "Wallets"]] : []),
-  ...(canVerify ? [["verifications", "Verifications", "Manage"], ["admins", "Admins"]] : [["admins", "Admins", "Manage"]]),
+  ...[
+    ...(canCases ? [["cases", "Help cases"]] : []),
+    ...(canMoney ? [["withdrawals", "Withdrawals"], ["refunds", "Refunds"]] : []),
+    ...(canVerify ? [["verifications", "Verifications"]] : []),
+    ["admins", "Admins"],
+    ...(me.isSuperAdmin ? [["earnings", "FixMate earnings"]] : []),
+  ].map(([k, label], i) => i === 0 ? [k, label, "Manage"] : [k, label]),
 ];
+const MONEY = ["cases", "withdrawals", "refunds", "earnings"];
 const TITLES = {
   overview: ["Overview", "Everything happening on FixMate right now"],
   orders: ["Orders", "Every booking, with the same steps the customer sees"],
   payments: ["Payments", "Money paid through FixMate"],
   wallets: ["Wallets", "Top-ups, earnings and withdrawals in customer and pro wallets"],
+  cases: ["Help cases", "Compare the photos, then decide what happens with the money"],
+  withdrawals: ["Withdrawals", "Money on its way to pros, and what needs your OK"],
+  refunds: ["Refunds", "Refunds that didn't reach the customer"],
+  earnings: ["FixMate earnings", "What FixMate earned and what you can safely take out"],
   verifications: ["Verifications", "Identity checks waiting for a decision"],
   admins: ["Admins", me.isSuperAdmin ? "Who can see live tracking" : "People with admin access"],
 };
@@ -147,7 +165,7 @@ if (!NAV.some(([k]) => k === page)) page = NAV[0][0];
 
 function renderNav() {
   const s = state.live?.summary || {};
-  const badges = { orders: [s.waitingForPro, "warn"], verifications: [state.verifications?.length, ""] };
+  const badges = { orders: [s.waitingForPro, "warn"], verifications: [state.verifications?.length, ""], ...money.badges() };
   $("nav").innerHTML = NAV.map(([k, label, group]) => {
     const [n, tone] = badges[k] || [];
     return `${group ? `<div class="group">${group}</div>` : ""}<button type="button" data-nav="${k}" ${k === page ? 'aria-current="page"' : ""}>${ICON[k]}<span>${label}</span>${n ? `<span class="badge ${tone}">${n}</span>` : ""}</button>`;
@@ -423,15 +441,18 @@ function render() {
   renderHeader();
   const scroll = view.querySelector(".feed")?.scrollTop;
   const focusQ = document.activeElement?.id === "oq" ? document.activeElement.selectionStart : null;
-  view.innerHTML = ({ overview: renderOverview, orders: renderOrders, payments: renderPayments, wallets: renderWallets, verifications: renderVerifications, admins: renderAdmins }[page])();
+  view.innerHTML = ({ overview: renderOverview, orders: renderOrders, payments: renderPayments, wallets: renderWallets, verifications: renderVerifications, admins: renderAdmins, ...money.renderers }[page])();
   if (scroll) { const f = view.querySelector(".feed"); if (f) f.scrollTop = scroll; }
   if (focusQ != null) { const q = $("oq"); q.focus(); q.setSelectionRange(focusQ, focusQ); }
 }
 
 // ---------------------------------------------------------------- interactions
 
+// After a decision: read the section again. [keep]: leave the message on screen.
+const moneyDone = { fail, after: async (keep) => { try { await money.loaders[page]?.(); if (!keep) show(""); } catch (err) { fail(err); } renderNav(); render(); } };
 view.addEventListener("click", async (e) => {
   const t = e.target;
+  if (MONEY.includes(page) && !t.closest("img[data-full]") && await money.click(t, moneyDone)) return;
   const kind = t.closest("[data-kind]"); if (kind) { state.feedKind = kind.dataset.kind; render(); return; }
   const of = t.closest("[data-ofilter]"); if (of) { state.orderFilter = of.dataset.ofilter; render(); return; }
   const pf = t.closest("[data-pfilter]"); if (pf) { state.payFilter = pf.dataset.pfilter; render(); return; }
@@ -466,6 +487,7 @@ view.addEventListener("keydown", (e) => {
 });
 view.addEventListener("input", (e) => { if (e.target.id === "oq") { state.orderQuery = e.target.value; render(); } });
 view.addEventListener("change", async (e) => {
+  if (MONEY.includes(page) && await money.change(e.target, moneyDone)) return;
   const box = e.target.closest("input[data-live]");
   if (!box) return;
   box.disabled = true;
@@ -512,6 +534,7 @@ async function load() {
     if (["overview", "orders", "payments", "wallets"].includes(page)) { if (!state.paused) await loadLive(); }
     else if (page === "verifications") await loadVerifications();
     else if (page === "admins") await loadAdmins();
+    else if (MONEY.includes(page)) await money.loaders[page]();
     if (loadFailed) { loadFailed = false; show(""); }
     renderNav();
     if (!document.querySelector(".viewer")) render();
@@ -521,6 +544,8 @@ async function load() {
 }
 
 renderNav(); render(); load();
+// The counts next to the menu.
+for (const k of [...(canCases ? ["cases"] : []), ...(canMoney ? ["withdrawals"] : [])]) if (page !== k) money.loaders[k]().then(renderNav).catch(() => {});
 if (canVerify && page !== "verifications") loadVerifications().then(renderNav).catch(() => {});
 setInterval(() => {
   if (document.hidden) return;

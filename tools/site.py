@@ -70,7 +70,7 @@ f"""<section class="hero"><div class="wrap">
       <a class="btn primary" href="#early-access">Get early access <span class="arr">→</span></a>
       <a class="btn line" href="#pros">I'm a professional</a>
     </div>
-    <p class="fine">Free during launch. No booking fees, no commission.</p>
+    <p class="fine">Your first 3 jobs have no fee. After that, you see the full price before you agree.</p>
   </div>
   <div class="device" aria-hidden="true"><div class="scr">
     <div class="top">
@@ -116,7 +116,7 @@ f"""<section class="hero"><div class="wrap">
     <div><dt>Your profile</dt><dd>Show your experience, the languages you speak and photos of past work. Ratings come only from completed bookings.</dd></div>
     <div><dt>Jobs near you</dt><dd>Customers post jobs that don’t fit a fixed price. Send an itemised quote (labour, materials, visit fee) and win the work.</dd></div>
     <div><dt>Your day at a glance</dt><dd>One Today screen shows new requests, upcoming jobs, this month’s earnings and what to do next, with one switch to start or pause new work.</dd></div>
-    <div><dt>Getting paid</dt><dd>Customers pay in the app or by scanning your QR code. Once they confirm the job is fixed (or after 48 hours), the money goes to your FixMate wallet and you withdraw to your UPI ID.</dd></div>
+    <div><dt>Getting paid</dt><dd>Customers pay in the app or by scanning your QR code. Once they confirm the job is fixed (or after 48 hours), the money goes to your FixMate wallet. Withdraw it to your UPI ID 7 days after the job.</dd></div>
   </dl>
 </div></section>
 
@@ -133,7 +133,7 @@ f"""<section class="hero"><div class="wrap">
       <li><div><h3>Verified with Aadhaar</h3><p>Pros can verify their identity with UIDAI’s offline e-KYC. We check UIDAI’s digital signature and our team reviews every one before the Verified badge appears.</p></div></li>
       <li><div><h3>Reviews from real jobs only</h3><p>You can only review a pro after a completed booking, so a rating means someone actually did the work.</p></div></li>
       <li><div><h3>No exact locations</h3><p>Distances are rounded and photos have their GPS data removed, so nobody can pin down where a pro lives.</p></div></li>
-      <li><div><h3>Paid only when it’s fixed</h3><p>Pay in the app and FixMate holds the money until you confirm the job is fixed (or 48 hours pass without a problem) — full refund if it’s cancelled. Extra charges need your approval. Payments run through Razorpay; we never see your card number, UPI PIN or bank login.</p></div></li>
+      <li><div><h3>Paid only when it’s fixed</h3><p>Pay in the app and FixMate holds the money until you confirm the job is fixed (or 48 hours pass without a problem) — a refund if it’s cancelled. Extra charges need your approval. Payments run through Razorpay; we never see your card number, UPI PIN or bank login.</p></div></li>
       <li><div><h3>SOS during every visit</h3><p>One tap alerts the FixMate team with the booking and your location, and offers to call 112.</p></div></li>
     </ol>
     <div class="notice"><strong>We can only help with jobs done through FixMate</strong><p>Support, refunds and dispute help cover jobs that were booked, discussed and paid in the app. If you swap numbers or pay outside FixMate, we can’t step in. Keep your details private and the whole job in the app.</p></div>
@@ -147,7 +147,7 @@ f"""<section class="hero"><div class="wrap">
     <p class="intro">Something else? Write to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
   </div>
   <div class="faq">
-    <details open><summary>Does FixMate cost anything?</summary><p>No. The app is free, and during launch there are no booking fees or commission. If that ever changes, the app will show the fee clearly before you confirm, and we’ll announce it at least 14 days ahead.</p></details>
+    <details open><summary>Does FixMate cost anything?</summary><p>The app is free, and your first 3 jobs have no fee, for customers and for pros. After that there is a small fee on each job, for example ₹19 on a ₹500 job. Customers pay no fee when they pay in cash. You always see the full amount before you agree.</p></details>
     <details><summary>What if it isn’t fixed?</summary><p>Tap “Not fixed” on the booking within 48 hours. The pro comes back once for free, and the payment stays on hold. If it still isn’t right, our team steps in.</p></details>
     <details><summary>Which languages does the app use?</summary><p>The app follows your phone’s language: English, or Malayalam if your phone is set to it. You can describe problems in either.</p></details>
     <details><summary>Where can I use it?</summary><p>Anywhere pros have signed up near you. New areas open as more pros join.</p></details>
@@ -289,9 +289,9 @@ doc("terms.html","Terms of Service","The rules for using FixMate as a customer o
 <h2>3. Customers</h2>
 <ul><li>Give a correct address and an honest description of the job.</li><li>Be present (or arrange access) at the booked time and treat pros with respect.</li><li>Pay the agreed price for completed work.</li></ul>
 <h2>4. Pros</h2>
-<ul><li>Only offer services you are qualified and legally allowed to do; you are responsible for any licences, insurance and taxes.</li><li>Show your real prices and availability, and honour bookings you accept.</li><li>Do your work safely and professionally, and respect customers’ homes and privacy.</li><li>Payments you receive through FixMate are added to your wallet and can be withdrawn to your UPI ID. Withdrawals are usually sent within 2 working days.</li></ul>
+<ul><li>Only offer services you are qualified and legally allowed to do; you are responsible for any licences, insurance and taxes.</li><li>Show your real prices and availability, and honour bookings you accept.</li><li>Do your work safely and professionally, and respect customers’ homes and privacy.</li><li>Payments you receive through FixMate are added to your wallet and can be withdrawn to your UPI ID. Money from a job can be withdrawn 7 days after the customer confirms the job is fixed. Pros with an approved ID and 5 jobs without a problem can take most of it earlier, if they agree to pay back any refund. A small withdrawal fee is shown before you confirm and is paid from your wallet. If a withdrawal fails, the amount and the fee go back to your wallet.</li></ul>
 <h2>5. Fees</h2>
-<p>FixMate is free during our launch. If we introduce a booking fee for customers or a commission for pros, we will show it clearly in the app before you book or accept a job, and announce it at least 14 days before it starts.</p>
+<p>Customers who pay in the app pay a FixMate service fee on top of the job price. It is shown inside one total before you agree. There is no service fee when you pay the pro in cash or from your FixMate wallet. Pros pay a FixMate platform fee on each job, including cash jobs, and see it before they accept. Both fees depend on the job price: for example ₹19 on a ₹500 job, ₹29 on ₹1,000 and ₹49 on ₹2,000. A new customer's first 3 jobs and a new pro's first 3 jobs have no fee. If we raise a fee, we will tell you at least 14 days before.</p>
 <h2>6. Payments</h2>
 <p>Online payments are processed by Razorpay. By paying through FixMate you also agree to Razorpay’s terms. See our <a href="/refunds">refund and cancellation policy</a>.</p>
 <h2>7. Things you must not do</h2>
@@ -304,7 +304,7 @@ doc("terms.html","Terms of Service","The rules for using FixMate as a customer o
 <li><strong>Protected Payment.</strong> When online payments are on, customers can pay through FixMate from the moment the visit is confirmed. FixMate holds the money and releases it to the pro when the customer confirms the job is fixed, or automatically 48 hours after the pro finishes if the customer doesn’t report a problem. A cancelled or declined job is refunded in full.</li>
 <li><strong>Not fixed.</strong> If the customer reports within 48 hours that the job isn’t fixed, the pro makes one free return visit and the payment stays on hold. If it still isn’t resolved, FixMate support reviews the job and decides.</li>
 <li><strong>Cash.</strong> If you pay the pro in cash, the pro records it and the customer confirms it in the app (it confirms itself after 48 hours). Cash jobs are not covered by FixMate refunds or payment protection.</li>
-<li><strong>FixMate wallet.</strong> Customers can add money to a FixMate wallet by UPI or card and pay for jobs from it. Wallet payments follow Protected Payment: the money is held and released to the pro when the job is completed, and refunds for cancelled jobs go back to the wallet. Pros can also add money to their wallet. Each booking has an invoice showing the job price, approved extras, tips, FixMate’s commission and how it was paid.</li>
+<li><strong>FixMate wallet.</strong> Customers can add money to a FixMate wallet by UPI or card and pay for jobs from it. Wallet payments follow Protected Payment: the money is held and released to the pro when the job is completed, and refunds for cancelled jobs go back to the wallet. Pros can also add money to their wallet. Each booking has an invoice showing the job price, approved extras, tips, FixMate’s fees and how it was paid.</li>
 <li><strong>Custom requests.</strong> If the service you need isn’t listed, you can describe the job and pros nearby can send a price and a time. Pros see only your area until you choose one. Choosing a quote creates a normal booking at that price, and these terms apply to it.</li>
 <li><strong>Tips</strong> are optional and go to the pro in full.</li>
 <li><strong>Need it now.</strong> Pros who switch on “Available now” can be asked to come over as soon as possible. Arrival times shown in the app are estimates.</li>
@@ -313,15 +313,14 @@ doc("terms.html","Terms of Service","The rules for using FixMate as a customer o
 </ul>
 <h2>6b. FixMate Promise</h2>
 <ul>
-<li><strong>Something's not right.</strong> Within 7 days of a completed job booked through FixMate, the customer can report a problem from the booking. The pro is asked to fix it free of charge. If it isn't sorted out, FixMate may refund what the customer paid in the app and take that amount back from the pro's FixMate wallet.</li>
-<li><strong>Pro didn't come.</strong> If the job hasn't started 30 minutes after the booked time, the customer can report a no-show. The booking is cancelled and everything paid in the app (including any booking fee) is refunded. Repeated no-shows can lead to a pro's account being limited or closed.</li>
+<li><strong>Something's not right.</strong> Within 7 days of a completed job booked through FixMate, the customer can report a problem from the booking. The customer sends a new photo or video of the problem. Before taking a job, the pro agrees to come back once, free, to fix it. If it still isn't sorted out, FixMate looks at the photos from before and after the work and decides. If the problem was the pro's fault, FixMate refunds the customer and takes that amount, and the cost of the refund, from the pro's FixMate wallet, as the pro agreed. If the wallet goes below zero, the pro can't take new jobs or withdraw until it is paid back. Reports that turn out not to be true may lead to closer checks of later reports. Safety reports are never limited.</li>
+<li><strong>Pro didn't come.</strong> If the job hasn't started 30 minutes after the booked time, the customer can report a no-show. The booking is cancelled and everything paid in the app (including the service fee) is refunded. Repeated no-shows can lead to a pro's account being limited or closed.</li>
 <li>The Promise covers jobs booked and paid through FixMate. It is not insurance for damage or injury.</li>
 </ul>
 <h2>6c. Referrals and free offers</h2>
 <ul>
 <li>Each account has an invite code. A new customer who joins with a code gets a discount (currently ₹50) on their first job paid in the app; the person who invited them gets the same when that first job is completed. Inviting a pro earns a bonus (currently ₹100) when that pro completes their first job.</li>
 <li>Rewards are discounts paid by FixMate on jobs paid in the app. They can't be exchanged for cash (except pro bonuses, which go to the pro's FixMate wallet). One code per new account, used before its first completed job. Amounts can change and FixMate may cancel rewards gained through fake accounts or misuse.</li>
-<li>When fees are on, a new customer's first 3 bookings have no booking fee, and a new pro's first 5 jobs have no commission.</li>
 </ul>
 <h2>7a. Keep it in FixMate</h2>
 <p>For your safety and privacy, keep chats, calls and payments inside FixMate and don’t share your phone number, UPI ID or bank details. <strong>FixMate Support only covers jobs that were booked, discussed and paid through the app.</strong> Arrangements made outside the app (direct calls, cash deals, off-app payments) are not covered by support, refunds or dispute help.</p>
@@ -340,13 +339,14 @@ doc("refunds.html","Refund & Cancellation Policy","When bookings can be cancelle
 <h2>Cancelling a booking</h2>
 <ul>
 <li><strong>Before the pro confirms:</strong> cancel free of charge from the booking screen.</li>
-<li><strong>After the pro confirms:</strong> cancel free of charge up to 2 hours before the visit. Cancelling within 2 hours of the visit may mean any booking fee you paid is not refunded, because the pro has kept that time for you.</li>
-<li><strong>If the pro declines or cancels,</strong> or doesn’t respond in time, any booking fee is refunded in full, automatically.</li>
+<li><strong>After the pro confirms:</strong> cancel free of charge up to 2 hours before the visit. </li>
+<li><strong>If you cancel after paying in the app:</strong> the job price is refunded in full. The FixMate service fee is not, because the payment has already cost us money to process. The app tells you this before you cancel.</li>
+<li><strong>If the pro declines or cancels,</strong> or doesn’t respond in time, everything you paid is refunded in full, automatically, including the service fee.</li>
 </ul>
 <h2>Payments for the job (Protected Payment)</h2>
-<p>You can pay through FixMate once the pro confirms the visit. We hold the money and release it to the pro only when the job is completed. If the booking is cancelled or declined before that, the full amount is refunded automatically. Extra charges count only after you approve them in the app. If you were charged for a job that didn’t happen, or charged twice, contact us within 7 days and we will refund you in full.</p>
+<p>You can pay through FixMate once the pro confirms the visit. We hold the money and release it to the pro only when the job is completed. If the pro cancels or declines before that, the full amount is refunded automatically. Extra charges count only after you approve them in the app. If you were charged for a job that didn’t happen, or charged twice, contact us within 7 days and we will refund you in full.</p>
 <h2>FixMate Promise refunds</h2>
-<p>If a pro doesn't come, report it from the booking 30 minutes after the booked time: the booking is cancelled and everything you paid in the app is refunded automatically. If a completed job isn't right, report it within 7 days: the pro is asked to fix it free, and if it isn't sorted, FixMate can refund what you paid in the app. Referral discounts used on a refunded job are returned to your account.</p>
+<p>If a pro doesn't come, report it from the booking 30 minutes after the booked time: the booking is cancelled and everything you paid in the app is refunded automatically. If a completed job isn't right, report it within 7 days: the pro comes back once to fix it free, and if it still isn't sorted, FixMate can refund what you paid in the app, including the service fee. Referral discounts used on a refunded job are returned to your account.</p>
 <h2>Wallet payments</h2>
 <p>If you paid from your FixMate wallet, refunds for cancelled or declined jobs go back to your wallet instantly, where you can use them for your next booking. If you want money that you added to your wallet refunded to your bank, contact us and we’ll send it back to the original payment method.</p>
 <h2>Cash payments</h2>
@@ -354,7 +354,7 @@ doc("refunds.html","Refund & Cancellation Policy","When bookings can be cancelle
 <h2>Only in-app jobs are covered</h2>
 <p>Refunds and dispute help apply only to bookings made and paid through FixMate. We can’t help with jobs or payments arranged outside the app.</p>
 <h2>How refunds are paid</h2>
-<p>Refunds go back to the original payment method through Razorpay. They are started within 2 working days of approval and usually reach your account within 5–7 working days, depending on your bank.</p>
+<p>Refunds go back to the original payment method through Razorpay. They are sent as soon as the refund is decided and usually reach your account within 5–7 working days, depending on your bank. The app shows when a refund is on its way and when it has been sent. If your bank returns it, we send it again.</p>
 <h2>Disputes about work quality</h2>
 <p>If you’re unhappy with a job, first talk to the pro in the in-app chat. If that doesn’t resolve it, contact us within 7 days of the booking with the booking number and photos if possible. We review each case and may refund all or part of a payment made through FixMate.</p>
 <h2>Contact</h2>
@@ -407,7 +407,7 @@ f"""<section class="err" style="text-align:left"><div class="wrap" style="max-wi
 <li><b>Can't find what you need?</b> Post a request and pros nearby send you quotes.</li>
 </ul>
 <h2>Are you a {sname.lower()}?</h2>
-<p>Join FixMate for free, set your own prices and get jobs from customers near you. Your first 5 jobs have no commission.</p>
+<p>Join FixMate for free, set your own prices and get jobs from customers near you. Your first 3 jobs have no fee.</p>
 <p style="margin-top:28px;color:var(--muted,#5b6763);font-size:15px">Other services: {more}</p>
 </div></section>
 """)
@@ -440,7 +440,7 @@ URLs for Google Play Console:
 
 A separate sign-in area for the FixMate super admin and admins at https://fixmateworks.com/admin/login. The rest of the
 site is unchanged and still has no sign-in. Files: `admin/` (`login/index.html`, `index.html`, `admin.js`, `login.js`,
-`dashboard.js`, `admin.css`, `config.js`); written by hand, not by `tools/site.py`. Search engines are told to skip it
+`dashboard.js`, `money.js` (help cases, withdrawals, refunds, earnings), `admin.css`, `config.js`); written by hand, not by `tools/site.py`. Search engines are told to skip it
 (`noindex` and `robots.txt`).
 
 How it works: the admin picks the server (Live or Staging; each has its own Firebase project and accounts) and signs in

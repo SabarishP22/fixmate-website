@@ -16,7 +16,7 @@ URLs for Google Play Console:
 
 A separate sign-in area for the FixMate super admin and admins at https://fixmateworks.com/admin/login. The rest of the
 site is unchanged and still has no sign-in. Files: `admin/` (`login/index.html`, `index.html`, `admin.js`, `login.js`,
-`dashboard.js`, `admin.css`, `config.js`); written by hand, not by `tools/site.py`. Search engines are told to skip it
+`dashboard.js`, `money.js` (help cases, withdrawals, refunds, earnings), `admin.css`, `config.js`); written by hand, not by `tools/site.py`. Search engines are told to skip it
 (`noindex` and `robots.txt`).
 
 How it works: the admin picks the server (Live or Staging; each has its own Firebase project and accounts) and signs in

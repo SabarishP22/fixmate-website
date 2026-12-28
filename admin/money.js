@@ -5,6 +5,8 @@ import { api, cfg, esc } from "/admin/admin.js?v=5";
 
 const rupees = (n) => (n < 0 ? "−₹" : "₹") + Math.abs(Math.round(Number(n || 0))).toLocaleString("en-IN");
 const dt = (ms) => ms ? new Date(ms).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+/** "2026-12" as "Dec 2026". */
+const monthName = (m) => /^\d{4}-\d{2}$/.test(m || "") ? new Date(m + "-15").toLocaleString("en-IN", { month: "short", year: "numeric" }) : m;
 const pill = (text, tone = "") => `<span class="pill ${tone}">${esc(text)}</span>`;
 const empty = (title, text) => `<div class="empty"><b>${esc(title)}</b>${esc(text)}</div>`;
 const panel = (html) => `<section class="panel">${html}</section>`;
@@ -136,8 +138,8 @@ function renderEarnings() {
   return `<section class="panel"><div class="panel-body money-top"><div><span class="sub2">You can take out</span><div class="big num">${rupees(e.safeToTake)}</div></div>
       <p class="sub2">FixMate's own money so far, less what you already took (${rupees(e.taken)}) and what pros still owe (${rupees(e.prosOwe)}). Razorpay's costs are worked out from its price list. Keep some aside for your own tax. The money is in FixMate's Razorpay account and its bank account: move it from there, then note it here.${e.sandbox ? " <b>Test money on this server.</b>" : ""}</p>
       <button class="btn" type="button" data-taken>Note money taken out</button></div></section>
-    ${(e.months || []).length > 1 ? `<div class="toolbar"><div class="seg" role="group">${e.months.slice(0, 6).map((m) => `<button type="button" data-month="${esc(m)}" aria-pressed="${m === e.month}">${esc(m)}</button>`).join("")}</div></div>` : ""}
-    <div class="vgrid">${period(e.month, e.thisMonth || {})}${period("Since the start", e.allTime || {})}
+    ${(e.months || []).length > 1 ? `<div class="toolbar"><div class="seg" role="group">${e.months.slice(0, 6).map((m) => `<button type="button" data-month="${esc(m)}" aria-pressed="${m === e.month}">${esc(monthName(m))}</button>`).join("")}</div></div>` : ""}
+    <div class="vgrid">${period(monthName(e.month), e.thisMonth || {})}${period("Since the start", e.allTime || {})}
     <section class="panel"><div class="panel-head"><h2>Not FixMate's money</h2></div><div class="panel-body"><p class="sub2">Never take this out. It belongs to pros and customers.</p>
       <dl class="dl money-dl">${theirs.map(([l, n]) => `<dt>${l}</dt><dd class="num r">${rupees(n)}</dd>`).join("")}</dl></div></section>
     ${(e.takenList || []).length ? `<section class="panel"><div class="panel-head"><h2>Taken out</h2></div><div class="panel-body"><dl class="dl money-dl">${e.takenList.map((t) => `<dt>${esc(dt(t.createdAt))}${t.note ? " · " + esc(t.note) : ""}</dt><dd class="num r">${rupees(t.amount)}</dd>`).join("")}</dl></div></section>` : ""}</div>`;
